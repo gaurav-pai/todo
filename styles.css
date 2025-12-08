@@ -419,6 +419,241 @@ body {
     }
 }
 
+/* View Toggle Buttons */
+.view-toggle {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 24px;
+    animation: slideDown 0.5s ease-out 0.3s both;
+}
+
+.view-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.view-btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent);
+    color: var(--text-primary);
+}
+
+.view-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg-primary);
+}
+
+.view-btn svg {
+    flex-shrink: 0;
+}
+
+/* Kanban Board Styles */
+.kanban-board {
+    background: var(--bg-secondary);
+    border-radius: 24px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    animation: slideUp 0.5s ease-out 0.4s both;
+}
+
+.kanban-columns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.kanban-column {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    min-height: 400px;
+}
+
+.kanban-column[data-status="todo"] {
+    background: rgba(232, 168, 73, 0.05);
+}
+
+.kanban-column[data-status="inProgress"] {
+    background: rgba(124, 184, 124, 0.05);
+}
+
+.kanban-column[data-status="done"] {
+    background: rgba(163, 158, 148, 0.05);
+}
+
+.column-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+}
+
+.column-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.column-count {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.column-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+/* Kanban Card Styles */
+.kanban-card {
+    background: var(--bg-secondary);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    transition: all 0.3s ease;
+    animation: taskSlideIn 0.3s ease-out;
+    cursor: pointer;
+}
+
+.kanban-card:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--shadow);
+}
+
+.kanban-card.completed {
+    opacity: 0.5;
+}
+
+.kanban-card.completed .card-text {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+.kanban-card.removing {
+    animation: cardFadeOut 0.3s ease-out forwards;
+}
+
+@keyframes cardFadeOut {
+    to {
+        opacity: 0;
+        transform: scale(0.9);
+        height: 0;
+        padding: 0;
+        margin: 0;
+    }
+}
+
+.card-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.card-text {
+    flex: 1;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    line-height: 1.5;
+    word-break: break-word;
+}
+
+.card-delete-btn {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-radius: 6px;
+    opacity: 0;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.kanban-card:hover .card-delete-btn {
+    opacity: 1;
+}
+
+.card-delete-btn:hover {
+    background: rgba(217, 115, 115, 0.15);
+    color: var(--danger);
+}
+
+/* Responsive Kanban */
+@media (max-width: 900px) {
+    .kanban-columns {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .kanban-column {
+        min-height: auto;
+    }
+}
+
+@media (max-width: 600px) {
+    .view-toggle {
+        margin-top: 16px;
+    }
+
+    .view-btn {
+        padding: 8px 16px;
+        font-size: 0.85rem;
+    }
+
+    .view-btn svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .kanban-board {
+        padding: 16px;
+    }
+
+    .kanban-column {
+        padding: 12px;
+    }
+
+    .card-delete-btn {
+        opacity: 1;
+    }
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar {
     width: 8px;

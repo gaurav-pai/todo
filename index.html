@@ -16,6 +16,28 @@
         <header class="header">
             <h1 class="title">Today's Tasks</h1>
             <p class="subtitle">Stay focused, get things done</p>
+            <div class="view-toggle">
+                <button class="view-btn active" id="listViewBtn" data-view="list">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="8" y1="6" x2="21" y2="6"></line>
+                        <line x1="8" y1="12" x2="21" y2="12"></line>
+                        <line x1="8" y1="18" x2="21" y2="18"></line>
+                        <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                        <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                        <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                    </svg>
+                    List View
+                </button>
+                <button class="view-btn" id="boardViewBtn" data-view="board">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    Board View
+                </button>
+            </div>
         </header>
 
         <form class="task-form" id="taskForm">
@@ -35,12 +57,12 @@
             </button>
         </form>
 
-        <section class="tasks-section">
+        <section class="tasks-section" id="listViewContainer">
             <div class="tasks-header">
                 <span class="tasks-count" id="tasksCount">0 tasks</span>
                 <button class="clear-btn" id="clearCompleted">Clear completed</button>
             </div>
-            
+
             <ul class="task-list" id="taskList">
                 <!-- Tasks will be inserted here -->
             </ul>
@@ -50,9 +72,44 @@
                 <p>No tasks yet. Add one above!</p>
             </div>
         </section>
+
+        <section class="kanban-board" id="kanbanBoardContainer" style="display: none;">
+            <div class="kanban-columns">
+                <div class="kanban-column" data-status="todo">
+                    <div class="column-header">
+                        <h3 class="column-title">To Do</h3>
+                        <span class="column-count" id="todoCount">0</span>
+                    </div>
+                    <div class="column-cards" id="todoCards">
+                        <!-- Task cards will be inserted here -->
+                    </div>
+                </div>
+
+                <div class="kanban-column" data-status="inProgress">
+                    <div class="column-header">
+                        <h3 class="column-title">In Progress</h3>
+                        <span class="column-count" id="inProgressCount">0</span>
+                    </div>
+                    <div class="column-cards" id="inProgressCards">
+                        <!-- Task cards will be inserted here -->
+                    </div>
+                </div>
+
+                <div class="kanban-column" data-status="done">
+                    <div class="column-header">
+                        <h3 class="column-title">Done</h3>
+                        <span class="column-count" id="doneCount">0</span>
+                    </div>
+                    <div class="column-cards" id="doneCards">
+                        <!-- Task cards will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 
     <script src="app.js"></script>
+    <script src="kanban.js"></script>
 </body>
 </html>
 
