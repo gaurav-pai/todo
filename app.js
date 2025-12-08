@@ -12,9 +12,9 @@ let tasks = [];
 // Initialize with some sample tasks
 function initializeSampleTasks() {
     const sampleTasks = [
-        { id: generateId(), text: 'Welcome to your todo list!', completed: true },
-        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false },
-        { id: generateId(), text: 'Add new tasks using the input above', completed: false },
+        { id: generateId(), text: 'Welcome to your todo list!', completed: true, status: 'done' },
+        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false, status: 'todo' },
+        { id: generateId(), text: 'Add new tasks using the input above', completed: false, status: 'inProgress' },
     ];
     tasks = sampleTasks;
     renderTasks();
@@ -30,7 +30,8 @@ function addTask(text) {
     const task = {
         id: generateId(),
         text: text.trim(),
-        completed: false
+        completed: false,
+        status: 'todo'
     };
     tasks.unshift(task); // Add to beginning
     renderTasks();
@@ -41,6 +42,12 @@ function toggleTask(id) {
     const task = tasks.find(t => t.id === id);
     if (task) {
         task.completed = !task.completed;
+        // Sync status with completed state
+        if (task.completed) {
+            task.status = 'done';
+        } else if (task.status === 'done') {
+            task.status = 'todo';
+        }
         renderTasks();
     }
 }

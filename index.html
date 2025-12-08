@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Todo List</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="kanban.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
@@ -16,6 +17,10 @@
         <header class="header">
             <h1 class="title">Today's Tasks</h1>
             <p class="subtitle">Stay focused, get things done</p>
+            <div class="view-switcher">
+                <button class="view-btn active" id="listViewBtn" data-view="list">☰ List</button>
+                <button class="view-btn" id="boardViewBtn" data-view="board">▦ Board</button>
+            </div>
         </header>
 
         <form class="task-form" id="taskForm">
@@ -50,9 +55,31 @@
                 <p>No tasks yet. Add one above!</p>
             </div>
         </section>
+
+        <section class="kanban-board" id="kanbanBoard" style="display: none;">
+            <div class="kanban-column" data-status="todo">
+                <h3 class="column-header">TO DO</h3>
+                <div class="column-tasks" id="todoColumn">
+                    <!-- Todo tasks will be rendered here -->
+                </div>
+            </div>
+            <div class="kanban-column" data-status="inProgress">
+                <h3 class="column-header">IN PROGRESS</h3>
+                <div class="column-tasks" id="inProgressColumn">
+                    <!-- In progress tasks will be rendered here -->
+                </div>
+            </div>
+            <div class="kanban-column" data-status="done">
+                <h3 class="column-header">DONE</h3>
+                <div class="column-tasks" id="doneColumn">
+                    <!-- Done tasks will be rendered here -->
+                </div>
+            </div>
+        </section>
     </main>
 
     <script src="app.js"></script>
+    <script src="kanban.js"></script>
 </body>
 </html>
 
