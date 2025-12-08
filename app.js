@@ -6,18 +6,27 @@ const tasksCount = document.getElementById('tasksCount');
 const clearCompleted = document.getElementById('clearCompleted');
 const emptyState = document.getElementById('emptyState');
 
+// View toggle elements
+const listViewBtn = document.getElementById('listViewBtn');
+const boardViewBtn = document.getElementById('boardViewBtn');
+const listViewContainer = document.getElementById('listViewContainer');
+const kanbanBoardContainer = document.getElementById('kanbanBoardContainer');
+
 // Task array (in-memory, resets on refresh)
 let tasks = [];
+
+// Current view state
+let currentView = 'list'; // 'list' or 'board'
 
 // Initialize with some sample tasks
 function initializeSampleTasks() {
     const sampleTasks = [
-        { id: generateId(), text: 'Welcome to your todo list!', completed: true },
-        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false },
-        { id: generateId(), text: 'Add new tasks using the input above', completed: false },
+        { id: generateId(), text: 'Welcome to your todo list!', completed: true, status: 'done' },
+        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false, status: 'todo' },
+        { id: generateId(), text: 'Add new tasks using the input above', completed: false, status: 'inProgress' },
     ];
     tasks = sampleTasks;
-    renderTasks();
+    renderCurrentView();
 }
 
 // Generate unique ID
@@ -30,10 +39,11 @@ function addTask(text) {
     const task = {
         id: generateId(),
         text: text.trim(),
-        completed: false
+        completed: false,
+        status: 'todo' // New tasks start in "To Do"
     };
     tasks.unshift(task); // Add to beginning
-    renderTasks();
+    renderCurrentView();
 }
 
 // Toggle task completion
@@ -41,30 +51,36 @@ function toggleTask(id) {
     const task = tasks.find(t => t.id === id);
     if (task) {
         task.completed = !task.completed;
-        renderTasks();
+        // Update status based on completion
+        if (task.completed) {
+            task.status = 'done';
+        } else if (task.status === 'done') {
+            task.status = 'todo';
+        }
+        renderCurrentView();
     }
 }
 
 // Delete a task
 function deleteTask(id) {
-    const taskElement = document.querySelector(`[data-id="${id}"]`);
+    const taskElement = document.querySelector(`.task-item[data-id="${id}"]`);
     if (taskElement) {
         taskElement.classList.add('removing');
         setTimeout(() => {
             tasks = tasks.filter(t => t.id !== id);
-            renderTasks();
+            renderCurrentView();
         }, 300);
     }
 }
 
 // Clear all completed tasks
 function clearCompletedTasks() {
-    const completedElements = document.querySelectorAll('.task-item.completed');
+    const completedElements = document.querySelectorAll('.task-item.completed, .kanban-card.completed');
     completedElements.forEach(el => el.classList.add('removing'));
-    
+
     setTimeout(() => {
         tasks = tasks.filter(t => !t.completed);
-        renderTasks();
+        renderCurrentView();
     }, 300);
 }
 
@@ -167,6 +183,50 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
+// View switching functions
+function switchToListView() {
+    currentView = 'list';
+    listViewContainer.style.display = 'block';
+    kanbanBoardContainer.style.display = 'none';
+    listViewBtn.classList.add('active');
+    boardViewBtn.classList.remove('active');
+    sessionStorage.setItem('taskViewPreference', 'list');
+    renderTasks();
+}
+
+function switchToBoardView() {
+    currentView = 'board';
+    listViewContainer.style.display = 'none';
+    kanbanBoardContainer.style.display = 'block';
+    listViewBtn.classList.remove('active');
+    boardViewBtn.classList.add('active');
+    sessionStorage.setItem('taskViewPreference', 'board');
+    renderKanbanBoard();
+}
+
+function renderCurrentView() {
+    if (currentView === 'board') {
+        renderKanbanBoard();
+    } else {
+        renderTasks();
+    }
+}
+
+// Event listeners for view toggle buttons
+listViewBtn.addEventListener('click', switchToListView);
+boardViewBtn.addEventListener('click', switchToBoardView);
+
+// Load view preference from sessionStorage
+function loadViewPreference() {
+    const savedView = sessionStorage.getItem('taskViewPreference');
+    if (savedView === 'board') {
+        switchToBoardView();
+    } else {
+        switchToListView();
+    }
+}
+
 // Initialize
 initializeSampleTasks();
+loadViewPreference();
 
