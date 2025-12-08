@@ -12,10 +12,32 @@
 <body>
     <div class="background-pattern"></div>
     
-    <main class="container">
+    <main class="container" id="appContainer">
         <header class="header">
             <h1 class="title">Today's Tasks</h1>
             <p class="subtitle">Stay focused, get things done</p>
+            
+            <!-- View Toggle -->
+            <div class="view-toggle">
+                <button class="view-btn active" data-view="list" id="listViewBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="8" y1="6" x2="21" y2="6"></line>
+                        <line x1="8" y1="12" x2="21" y2="12"></line>
+                        <line x1="8" y1="18" x2="21" y2="18"></line>
+                        <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                        <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                        <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                    </svg>
+                    List
+                </button>
+                <button class="view-btn" data-view="board" id="boardViewBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="18" rx="1"></rect>
+                        <rect x="14" y="3" width="7" height="10" rx="1"></rect>
+                    </svg>
+                    Board
+                </button>
+            </div>
         </header>
 
         <form class="task-form" id="taskForm">
@@ -35,7 +57,8 @@
             </button>
         </form>
 
-        <section class="tasks-section">
+        <!-- List View -->
+        <section class="tasks-section" id="listView">
             <div class="tasks-header">
                 <span class="tasks-count" id="tasksCount">0 tasks</span>
                 <button class="clear-btn" id="clearCompleted">Clear completed</button>
@@ -50,9 +73,57 @@
                 <p>No tasks yet. Add one above!</p>
             </div>
         </section>
+
+        <!-- Kanban Board View -->
+        <section class="kanban-board" id="boardView" style="display: none;">
+            <div class="kanban-column" data-status="todo">
+                <div class="column-header">
+                    <h3 class="column-title">To Do</h3>
+                    <span class="column-count" id="todoCount">0</span>
+                </div>
+                <div class="column-tasks" id="todoTasks"></div>
+                <button class="column-add-btn" data-status="todo">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Add task
+                </button>
+            </div>
+            
+            <div class="kanban-column" data-status="inProgress">
+                <div class="column-header">
+                    <h3 class="column-title">In Progress</h3>
+                    <span class="column-count" id="inProgressCount">0</span>
+                </div>
+                <div class="column-tasks" id="inProgressTasks"></div>
+                <button class="column-add-btn" data-status="inProgress">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Add task
+                </button>
+            </div>
+            
+            <div class="kanban-column" data-status="done">
+                <div class="column-header">
+                    <h3 class="column-title">Done</h3>
+                    <span class="column-count" id="doneCount">0</span>
+                </div>
+                <div class="column-tasks" id="doneTasks"></div>
+                <button class="column-add-btn" data-status="done">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Add task
+                </button>
+            </div>
+        </section>
     </main>
 
     <script src="app.js"></script>
+    <script src="kanban.js"></script>
 </body>
 </html>
-
