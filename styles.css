@@ -98,6 +98,48 @@ body {
     animation: slideDown 0.5s ease-out 0.2s both;
 }
 
+/* View Toggle */
+.view-toggle {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 24px;
+    animation: slideDown 0.5s ease-out 0.3s both;
+}
+
+.view-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    font-weight: 500;
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.view-btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent);
+    color: var(--text-primary);
+}
+
+.view-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg-primary);
+}
+
+.view-icon {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
 @keyframes slideDown {
     from {
         opacity: 0;
@@ -417,6 +459,20 @@ body {
     .delete-btn {
         opacity: 1;
     }
+}
+
+/* Utility Classes */
+.hidden {
+    display: none !important;
+}
+
+/* Kanban Container */
+.kanban-container {
+    background: var(--bg-secondary);
+    border-radius: 24px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    animation: slideUp 0.5s ease-out 0.4s both;
 }
 
 /* Scrollbar */
