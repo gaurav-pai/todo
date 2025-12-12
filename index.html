@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Todo List</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="kanban.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
@@ -16,6 +17,17 @@
         <header class="header">
             <h1 class="title">Today's Tasks</h1>
             <p class="subtitle">Stay focused, get things done</p>
+
+            <div class="view-switcher">
+                <button class="view-btn active" id="listViewBtn" aria-label="List View">
+                    <span class="view-icon">☰</span>
+                    <span class="view-label">List</span>
+                </button>
+                <button class="view-btn" id="boardViewBtn" aria-label="Board View">
+                    <span class="view-icon">▦</span>
+                    <span class="view-label">Board</span>
+                </button>
+            </div>
         </header>
 
         <form class="task-form" id="taskForm">
@@ -40,7 +52,7 @@
                 <span class="tasks-count" id="tasksCount">0 tasks</span>
                 <button class="clear-btn" id="clearCompleted">Clear completed</button>
             </div>
-            
+
             <ul class="task-list" id="taskList">
                 <!-- Tasks will be inserted here -->
             </ul>
@@ -48,6 +60,38 @@
             <div class="empty-state" id="emptyState">
                 <div class="empty-icon">✨</div>
                 <p>No tasks yet. Add one above!</p>
+            </div>
+        </section>
+
+        <section class="kanban-board-container" id="kanban-board-container">
+            <div class="kanban-column" data-status="todo">
+                <div class="kanban-column-header">
+                    <h3 class="kanban-column-title">TO DO</h3>
+                    <span class="kanban-column-count" id="todoCount">0</span>
+                </div>
+                <div class="kanban-column-cards" id="todoCards">
+                    <!-- Task cards will be inserted here -->
+                </div>
+            </div>
+
+            <div class="kanban-column" data-status="inProgress">
+                <div class="kanban-column-header">
+                    <h3 class="kanban-column-title">IN PROGRESS</h3>
+                    <span class="kanban-column-count" id="inProgressCount">0</span>
+                </div>
+                <div class="kanban-column-cards" id="inProgressCards">
+                    <!-- Task cards will be inserted here -->
+                </div>
+            </div>
+
+            <div class="kanban-column" data-status="done">
+                <div class="kanban-column-header">
+                    <h3 class="kanban-column-title">DONE</h3>
+                    <span class="kanban-column-count" id="doneCount">0</span>
+                </div>
+                <div class="kanban-column-cards" id="doneCards">
+                    <!-- Task cards will be inserted here -->
+                </div>
             </div>
         </section>
     </main>
