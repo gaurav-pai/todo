@@ -98,6 +98,58 @@ body {
     animation: slideDown 0.5s ease-out 0.2s both;
 }
 
+/* View Switcher */
+.view-switcher {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 24px;
+    animation: slideDown 0.5s ease-out 0.25s both;
+}
+
+.view-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+.view-btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent);
+    color: var(--text-primary);
+}
+
+.view-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg-primary);
+}
+
+.view-btn.active:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+}
+
+.view-icon {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.view-label {
+    font-weight: 500;
+}
+
 @keyframes slideDown {
     from {
         opacity: 0;
