@@ -5,9 +5,16 @@ const taskList = document.getElementById('taskList');
 const tasksCount = document.getElementById('tasksCount');
 const clearCompleted = document.getElementById('clearCompleted');
 const emptyState = document.getElementById('emptyState');
+const listViewBtn = document.getElementById('listViewBtn');
+const boardViewBtn = document.getElementById('boardViewBtn');
+const tasksSection = document.querySelector('.tasks-section');
+const kanbanContainer = document.getElementById('kanbanContainer');
 
 // Task array (in-memory, resets on refresh)
 let tasks = [];
+
+// Current view state ('list' or 'board')
+let currentView = 'list';
 
 // Initialize with some sample tasks
 function initializeSampleTasks() {
@@ -167,6 +174,44 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
+// View Switching Functions
+function switchView(view) {
+    currentView = view;
+
+    // Update sessionStorage
+    sessionStorage.setItem('view', currentView);
+
+    // Toggle visibility
+    if (currentView === 'list') {
+        tasksSection.classList.remove('hidden');
+        kanbanContainer.classList.add('hidden');
+        listViewBtn.classList.add('active');
+        boardViewBtn.classList.remove('active');
+    } else if (currentView === 'board') {
+        tasksSection.classList.add('hidden');
+        kanbanContainer.classList.remove('hidden');
+        listViewBtn.classList.remove('active');
+        boardViewBtn.classList.add('active');
+    }
+}
+
+function initializeView() {
+    // Check sessionStorage for saved view
+    const savedView = sessionStorage.getItem('view');
+
+    if (savedView === 'board') {
+        switchView('board');
+    } else {
+        // Default to list view
+        switchView('list');
+    }
+}
+
+// View Toggle Event Listeners
+listViewBtn.addEventListener('click', () => switchView('list'));
+boardViewBtn.addEventListener('click', () => switchView('board'));
+
 // Initialize
 initializeSampleTasks();
+initializeView();
 
