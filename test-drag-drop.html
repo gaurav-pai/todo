@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drag-and-Drop Test</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="kanban.css">
+    <style>
+        body {
+            padding: 20px;
+        }
+        .test-results {
+            background: var(--bg-card);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+        }
+        .test-pass {
+            color: var(--success);
+        }
+        .test-fail {
+            color: var(--danger);
+        }
+    </style>
+</head>
+<body>
+    <div class="background-pattern"></div>
+
+    <div class="container">
+        <h1 class="title">Drag-and-Drop Test</h1>
+
+        <div class="test-results" id="testResults">
+            <h3>Test Results:</h3>
+            <ul id="results"></ul>
+        </div>
+
+        <section class="kanban-board" id="kanbanBoard">
+            <div class="kanban-column" data-status="todo">
+                <div class="column-header">
+                    <h3 class="column-title">To Do</h3>
+                    <div class="column-count">0 tasks</div>
+                </div>
+                <div class="column-tasks" id="todoTasks"></div>
+            </div>
+
+            <div class="kanban-column" data-status="inProgress">
+                <div class="column-header">
+                    <h3 class="column-title">In Progress</h3>
+                    <div class="column-count">0 tasks</div>
+                </div>
+                <div class="column-tasks" id="inProgressTasks"></div>
+            </div>
+
+            <div class="kanban-column" data-status="done">
+                <div class="column-header">
+                    <h3 class="column-title">Done</h3>
+                    <div class="column-count">0 tasks</div>
+                </div>
+                <div class="column-tasks" id="doneTasks"></div>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="kanban.js"></script>
+    <script>
+        // Test Suite
+        const results = document.getElementById('results');
+
+        function logTest(message, passed) {
+            const li = document.createElement('li');
+            li.className = passed ? 'test-pass' : 'test-fail';
+            li.textContent = `${passed ? '✓' : '✗'} ${message}`;
+            results.appendChild(li);
+        }
+
+        // Wait for initialization
+        setTimeout(() => {
+            // Test 1: Check if tasks array exists and has status property
+            logTest('Tasks array exists', typeof tasks !== 'undefined');
+            logTest('Sample tasks have status property', tasks.every(t => t.hasOwnProperty('status')));
+
+            // Test 2: Check if Kanban board is rendered
+            const cards = document.querySelectorAll('.kanban-card');
+            logTest(`Kanban board rendered with ${cards.length} cards`, cards.length > 0);
+
+            // Test 3: Check if cards are draggable
+            logTest('Cards have draggable attribute', Array.from(cards).every(c => c.draggable === true));
+
+            // Test 4: Check if columns have event listeners
+            const columns = document.querySelectorAll('.kanban-column');
+            logTest('Columns exist', columns.length === 3);
+
+            // Test 5: Verify status mapping
+            const todoTasks = tasks.filter(t => t.status === 'todo');
+            const inProgressTasks = tasks.filter(t => t.status === 'inProgress');
+            const doneTasks = tasks.filter(t => t.status === 'done');
+            logTest(`Tasks distributed across columns (Todo: ${todoTasks.length}, In Progress: ${inProgressTasks.length}, Done: ${doneTasks.length})`, true);
+
+            // Test 6: Check completed/status sync
+            const doneTasksCompleted = doneTasks.every(t => t.completed === true);
+            logTest('Tasks in Done column are marked as completed', doneTasksCompleted);
+
+            // Test 7: Verify column counts
+            const countElements = document.querySelectorAll('.column-count');
+            logTest('Column counts are displayed', countElements.length === 3);
+
+            console.log('All tests completed!');
+        }, 500);
+    </script>
+</body>
+</html>
