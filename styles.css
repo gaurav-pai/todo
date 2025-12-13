@@ -165,11 +165,16 @@ body {
 
 /* Tasks Section */
 .tasks-section {
+    display: none;  /* Hidden by default, showing Kanban board instead */
     background: var(--bg-secondary);
     border-radius: 24px;
     padding: 24px;
     border: 1px solid var(--border);
     animation: slideUp 0.5s ease-out 0.4s both;
+}
+
+.tasks-section.active {
+    display: block;
 }
 
 @keyframes slideUp {
