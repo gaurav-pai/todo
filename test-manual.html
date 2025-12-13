@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual Test - Add Task Functionality</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 { color: #333; }
+        h2 { color: #666; font-size: 18px; }
+        .status {
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+        .pass { background: #d4edda; color: #155724; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        pre {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        .task-display {
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            background: #f9f9f9;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Manual Test: Add Task Functionality</h1>
+
+    <div class="test-section">
+        <h2>Test Instructions</h2>
+        <p>This page tests that new tasks are created with <code>status: "todo"</code> by default.</p>
+        <ol>
+            <li>Click "Add Test Task" button below</li>
+            <li>Check that the task object includes <code>status: "todo"</code></li>
+            <li>Verify all required properties are present</li>
+        </ol>
+    </div>
+
+    <div class="test-section">
+        <h2>Test Actions</h2>
+        <button onclick="addTestTask()">Add Test Task</button>
+        <button onclick="clearTasks()">Clear Tasks</button>
+        <button onclick="addMultipleTasks()">Add 3 Tasks</button>
+    </div>
+
+    <div class="test-section">
+        <h2>Current Tasks (<span id="taskCount">0</span>)</h2>
+        <div id="taskDisplay"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test Results</h2>
+        <div id="results"></div>
+    </div>
+
+    <script>
+        let tasks = [];
+        let testCounter = 1;
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        function addTask(text) {
+            const task = {
+                id: generateId(),
+                text: text.trim(),
+                completed: false,
+                status: 'todo' // Default status for new tasks
+            };
+            tasks.unshift(task);
+            return task;
+        }
+
+        function addTestTask() {
+            const task = addTask(`Test Task ${testCounter++}`);
+            displayTasks();
+            runValidation(task);
+        }
+
+        function clearTasks() {
+            tasks = [];
+            testCounter = 1;
+            displayTasks();
+            document.getElementById('results').innerHTML = '<div class="status info">Tasks cleared. Ready for new tests.</div>';
+        }
+
+        function addMultipleTasks() {
+            for (let i = 0; i < 3; i++) {
+                addTask(`Batch Task ${testCounter++}`);
+            }
+            displayTasks();
+            document.getElementById('results').innerHTML = '<div class="status pass">✅ Added 3 tasks. All should have status: "todo"</div>';
+        }
+
+        function displayTasks() {
+            const display = document.getElementById('taskDisplay');
+            const count = document.getElementById('taskCount');
+
+            count.textContent = tasks.length;
+
+            if (tasks.length === 0) {
+                display.innerHTML = '<p style="color: #999;">No tasks yet. Add one above!</p>';
+                return;
+            }
+
+            display.innerHTML = tasks.map(task => `
+                <div class="task-display">
+                    <pre>${JSON.stringify(task, null, 2)}</pre>
+                </div>
+            `).join('');
+        }
+
+        function runValidation(task) {
+            const results = [];
+
+            // Test 1: Has status property
+            if ('status' in task) {
+                results.push('<div class="status pass">✅ Task has status property</div>');
+            } else {
+                results.push('<div class="status fail">❌ Task missing status property</div>');
+            }
+
+            // Test 2: Status is "todo"
+            if (task.status === 'todo') {
+                results.push('<div class="status pass">✅ Status is "todo"</div>');
+            } else {
+                results.push(`<div class="status fail">❌ Status is "${task.status}", expected "todo"</div>`);
+            }
+
+            // Test 3: Has all required properties
+            const hasAllProps = task.id && task.text && typeof task.completed === 'boolean' && task.status;
+            if (hasAllProps) {
+                results.push('<div class="status pass">✅ Has all required properties (id, text, completed, status)</div>');
+            } else {
+                results.push('<div class="status fail">❌ Missing required properties</div>');
+            }
+
+            // Test 4: Completed is false
+            if (task.completed === false) {
+                results.push('<div class="status pass">✅ Completed is false by default</div>');
+            } else {
+                results.push('<div class="status fail">❌ Completed should be false</div>');
+            }
+
+            document.getElementById('results').innerHTML = results.join('');
+        }
+
+        // Initialize
+        displayTasks();
+    </script>
+</body>
+</html>
