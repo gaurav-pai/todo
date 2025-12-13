@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanban Board Test</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="kanban.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-pattern"></div>
+
+    <main class="container">
+        <header class="header">
+            <h1 class="title">Kanban Board Test</h1>
+            <p class="subtitle">Testing the renderKanbanBoard function</p>
+        </header>
+
+        <section class="kanban-board" id="kanbanBoard">
+            <div class="kanban-column">
+                <h3 class="kanban-column-header" id="kanban-todo-header">TO DO (0)</h3>
+                <div class="kanban-column-content" id="kanban-todo-column">
+                    <!-- Todo task cards will be inserted here -->
+                </div>
+            </div>
+
+            <div class="kanban-column">
+                <h3 class="kanban-column-header" id="kanban-inprogress-header">IN PROGRESS (0)</h3>
+                <div class="kanban-column-content" id="kanban-inprogress-column">
+                    <!-- In Progress task cards will be inserted here -->
+                </div>
+            </div>
+
+            <div class="kanban-column">
+                <h3 class="kanban-column-header" id="kanban-done-header">DONE (0)</h3>
+                <div class="kanban-column-content" id="kanban-done-column">
+                    <!-- Done task cards will be inserted here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+    <script src="kanban.js"></script>
+    <script>
+        // Test the renderKanbanBoard function immediately
+        console.log('Testing renderKanbanBoard with sample data...');
+        console.log('Tasks:', tasks);
+        renderKanbanBoard();
+        console.log('Kanban board rendered successfully!');
+    </script>
+</body>
+</html>
