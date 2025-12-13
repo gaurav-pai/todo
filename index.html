@@ -16,6 +16,14 @@
         <header class="header">
             <h1 class="title">Today's Tasks</h1>
             <p class="subtitle">Stay focused, get things done</p>
+            <div class="view-toggle">
+                <button class="view-toggle-btn active" id="listViewBtn" data-view="list">
+                    <span class="view-icon">☰</span> List
+                </button>
+                <button class="view-toggle-btn" id="boardViewBtn" data-view="board">
+                    <span class="view-icon">▦</span> Board
+                </button>
+            </div>
         </header>
 
         <form class="task-form" id="taskForm">
@@ -35,12 +43,12 @@
             </button>
         </form>
 
-        <section class="tasks-section">
+        <section class="tasks-section" id="listViewContainer">
             <div class="tasks-header">
                 <span class="tasks-count" id="tasksCount">0 tasks</span>
                 <button class="clear-btn" id="clearCompleted">Clear completed</button>
             </div>
-            
+
             <ul class="task-list" id="taskList">
                 <!-- Tasks will be inserted here -->
             </ul>
@@ -48,6 +56,14 @@
             <div class="empty-state" id="emptyState">
                 <div class="empty-icon">✨</div>
                 <p>No tasks yet. Add one above!</p>
+            </div>
+        </section>
+
+        <section class="kanban-board-container hidden" id="kanbanBoardContainer">
+            <div class="kanban-placeholder">
+                <div class="kanban-placeholder-icon">▦</div>
+                <p>Kanban board view will be implemented here</p>
+                <p class="kanban-placeholder-subtext">Switch back to List View to manage your tasks</p>
             </div>
         </section>
     </main>
