@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sync Logic Tests</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+        }
+        .test-results {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-item {
+            padding: 10px;
+            margin: 5px 0;
+            border-left: 4px solid #ddd;
+        }
+        .test-item.pass {
+            border-left-color: #4CAF50;
+            background: #f1f8f4;
+        }
+        .test-item.fail {
+            border-left-color: #f44336;
+            background: #fef1f0;
+        }
+        .summary {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Bi-directional Sync Logic Tests</h1>
+    <div class="test-results" id="results"></div>
+
+    <script src="app.js"></script>
+    <script>
+        // Test runner
+        const results = [];
+        let passedTests = 0;
+        let failedTests = 0;
+
+        function test(name, fn) {
+            try {
+                fn();
+                passedTests++;
+                results.push({ name, status: 'pass', error: null });
+            } catch (error) {
+                failedTests++;
+                results.push({ name, status: 'fail', error: error.message });
+            }
+        }
+
+        function assertEquals(actual, expected, message) {
+            if (actual !== expected) {
+                throw new Error(`${message} - Expected: ${expected}, Actual: ${actual}`);
+            }
+        }
+
+        // Run tests
+        console.log('Starting tests...');
+
+        // Test 1: toggleTask uncompleted -> completed sets status to 'done'
+        test('toggleTask: uncompleted -> completed sets status to "done"', () => {
+            tasks = [{ id: 'test1', text: 'Test', completed: false, status: 'todo' }];
+            toggleTask('test1');
+            assertEquals(tasks[0].completed, true, 'Task should be completed');
+            assertEquals(tasks[0].status, 'done', 'Status should be "done"');
+        });
+
+        // Test 2: toggleTask completed -> uncompleted sets status to 'todo'
+        test('toggleTask: completed -> uncompleted sets status to "todo"', () => {
+            tasks = [{ id: 'test2', text: 'Test', completed: true, status: 'done' }];
+            toggleTask('test2');
+            assertEquals(tasks[0].completed, false, 'Task should not be completed');
+            assertEquals(tasks[0].status, 'todo', 'Status should be "todo"');
+        });
+
+        // Test 3: toggleTask from inProgress status
+        test('toggleTask: inProgress -> completed sets status to "done"', () => {
+            tasks = [{ id: 'test3', text: 'Test', completed: false, status: 'inProgress' }];
+            toggleTask('test3');
+            assertEquals(tasks[0].completed, true, 'Task should be completed');
+            assertEquals(tasks[0].status, 'done', 'Status should be "done"');
+        });
+
+        // Test 4: updateTaskStatus to 'done' sets completed to true
+        test('updateTaskStatus: status to "done" sets completed to true', () => {
+            tasks = [{ id: 'test4', text: 'Test', completed: false, status: 'todo' }];
+            updateTaskStatus('test4', 'done');
+            assertEquals(tasks[0].completed, true, 'Task should be completed');
+            assertEquals(tasks[0].status, 'done', 'Status should be "done"');
+        });
+
+        // Test 5: updateTaskStatus to 'todo' sets completed to false
+        test('updateTaskStatus: status to "todo" sets completed to false', () => {
+            tasks = [{ id: 'test5', text: 'Test', completed: true, status: 'done' }];
+            updateTaskStatus('test5', 'todo');
+            assertEquals(tasks[0].completed, false, 'Task should not be completed');
+            assertEquals(tasks[0].status, 'todo', 'Status should be "todo"');
+        });
+
+        // Test 6: updateTaskStatus to 'inProgress' sets completed to false
+        test('updateTaskStatus: status to "inProgress" sets completed to false', () => {
+            tasks = [{ id: 'test6', text: 'Test', completed: true, status: 'done' }];
+            updateTaskStatus('test6', 'inProgress');
+            assertEquals(tasks[0].completed, false, 'Task should not be completed');
+            assertEquals(tasks[0].status, 'inProgress', 'Status should be "inProgress"');
+        });
+
+        // Test 7: addTask creates task with correct defaults
+        test('addTask: new task has status "todo" and completed false', () => {
+            const beforeCount = tasks.length;
+            addTask('New test task');
+            assertEquals(tasks.length, beforeCount + 1, 'Should add one task');
+            const newTask = tasks[0]; // Tasks are unshifted
+            assertEquals(newTask.completed, false, 'New task should not be completed');
+            assertEquals(newTask.status, 'todo', 'New task status should be "todo"');
+        });
+
+        // Test 8: Multiple toggles maintain consistency
+        test('Multiple toggleTask calls maintain consistency', () => {
+            tasks = [{ id: 'test8', text: 'Test', completed: false, status: 'todo' }];
+
+            // First toggle
+            toggleTask('test8');
+            assertEquals(tasks[0].completed, true, 'Should be completed after 1st toggle');
+            assertEquals(tasks[0].status, 'done', 'Status should be "done" after 1st toggle');
+
+            // Second toggle
+            toggleTask('test8');
+            assertEquals(tasks[0].completed, false, 'Should not be completed after 2nd toggle');
+            assertEquals(tasks[0].status, 'todo', 'Status should be "todo" after 2nd toggle');
+
+            // Third toggle
+            toggleTask('test8');
+            assertEquals(tasks[0].completed, true, 'Should be completed after 3rd toggle');
+            assertEquals(tasks[0].status, 'done', 'Status should be "done" after 3rd toggle');
+        });
+
+        // Test 9: Workflow todo -> inProgress -> done
+        test('updateTaskStatus: workflow todo -> inProgress -> done', () => {
+            tasks = [{ id: 'test9', text: 'Test', completed: false, status: 'todo' }];
+
+            // Move to inProgress
+            updateTaskStatus('test9', 'inProgress');
+            assertEquals(tasks[0].completed, false, 'Should not be completed in inProgress');
+            assertEquals(tasks[0].status, 'inProgress', 'Status should be "inProgress"');
+
+            // Move to done
+            updateTaskStatus('test9', 'done');
+            assertEquals(tasks[0].completed, true, 'Should be completed in done');
+            assertEquals(tasks[0].status, 'done', 'Status should be "done"');
+        });
+
+        // Test 10: Moving from done back to todo
+        test('updateTaskStatus: done -> todo uncompletes task', () => {
+            tasks = [{ id: 'test10', text: 'Test', completed: true, status: 'done' }];
+
+            updateTaskStatus('test10', 'todo');
+            assertEquals(tasks[0].completed, false, 'Should not be completed');
+            assertEquals(tasks[0].status, 'todo', 'Status should be "todo"');
+        });
+
+        // Test 11: Sample tasks have status and consistency
+        test('initializeSampleTasks: all tasks have status with proper sync', () => {
+            initializeSampleTasks();
+            assertEquals(tasks.length, 3, 'Should have 3 sample tasks');
+
+            tasks.forEach((task, index) => {
+                if (task.status === undefined) {
+                    throw new Error(`Task ${index} missing status`);
+                }
+
+                const expectedCompleted = (task.status === 'done');
+                assertEquals(
+                    task.completed,
+                    expectedCompleted,
+                    `Task ${index}: completed should match status`
+                );
+            });
+        });
+
+        // Display results
+        const resultsDiv = document.getElementById('results');
+        let html = '';
+
+        results.forEach(result => {
+            const statusClass = result.status;
+            const icon = result.status === 'pass' ? '✓' : '✗';
+            const errorMsg = result.error ? `<br><small>${result.error}</small>` : '';
+            html += `<div class="test-item ${statusClass}">${icon} ${result.name}${errorMsg}</div>`;
+        });
+
+        html += `<div class="summary">
+            Total: ${results.length} tests |
+            Passed: ${passedTests} |
+            Failed: ${failedTests}
+        </div>`;
+
+        resultsDiv.innerHTML = html;
+
+        // Log to console as well
+        console.log(`Tests complete: ${passedTests} passed, ${failedTests} failed`);
+        if (failedTests > 0) {
+            console.error('Some tests failed!');
+            results.filter(r => r.status === 'fail').forEach(r => {
+                console.error(`  ✗ ${r.name}: ${r.error}`);
+            });
+        }
+    </script>
+</body>
+</html>

@@ -12,9 +12,9 @@ let tasks = [];
 // Initialize with some sample tasks
 function initializeSampleTasks() {
     const sampleTasks = [
-        { id: generateId(), text: 'Welcome to your todo list!', completed: true },
-        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false },
-        { id: generateId(), text: 'Add new tasks using the input above', completed: false },
+        { id: generateId(), text: 'Welcome to your todo list!', completed: true, status: 'done' },
+        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false, status: 'todo' },
+        { id: generateId(), text: 'Add new tasks using the input above', completed: false, status: 'todo' },
     ];
     tasks = sampleTasks;
     renderTasks();
@@ -30,7 +30,8 @@ function addTask(text) {
     const task = {
         id: generateId(),
         text: text.trim(),
-        completed: false
+        completed: false,
+        status: 'todo' // Default status for new tasks
     };
     tasks.unshift(task); // Add to beginning
     renderTasks();
@@ -41,6 +42,23 @@ function toggleTask(id) {
     const task = tasks.find(t => t.id === id);
     if (task) {
         task.completed = !task.completed;
+        // Sync status with completed property
+        // When completed is true, set status to 'done'
+        // When completed is false, set status to 'todo'
+        task.status = task.completed ? 'done' : 'todo';
+        renderTasks();
+    }
+}
+
+// Update task status (called by Kanban drag-and-drop)
+function updateTaskStatus(id, newStatus) {
+    const task = tasks.find(t => t.id === id);
+    if (task) {
+        task.status = newStatus;
+        // Sync completed property with status
+        // When status is 'done', set completed to true
+        // When status is 'todo' or 'inProgress', set completed to false
+        task.completed = (newStatus === 'done');
         renderTasks();
     }
 }
