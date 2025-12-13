@@ -79,6 +79,7 @@ body {
 .header {
     text-align: center;
     margin-bottom: 48px;
+    position: relative;
 }
 
 .title {
@@ -107,6 +108,54 @@ body {
         opacity: 1;
         transform: translateY(0);
     }
+}
+
+/* View Toggle */
+.view-toggle {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 24px;
+    animation: slideDown 0.5s ease-out 0.25s both;
+}
+
+.view-toggle-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+.view-toggle-btn:hover {
+    border-color: var(--accent);
+    color: var(--text-primary);
+    background: var(--bg-hover);
+}
+
+.view-toggle-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg-primary);
+}
+
+.view-toggle-btn.active:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+}
+
+.view-icon {
+    font-size: 1.1rem;
+    line-height: 1;
 }
 
 /* Task Form */
@@ -417,6 +466,50 @@ body {
     .delete-btn {
         opacity: 1;
     }
+}
+
+/* Kanban Board Container */
+.kanban-board-container {
+    background: var(--bg-secondary);
+    border-radius: 24px;
+    padding: 48px 24px;
+    border: 1px solid var(--border);
+    animation: slideUp 0.5s ease-out 0.4s both;
+    min-height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.kanban-board-container.hidden {
+    display: none;
+}
+
+.kanban-placeholder {
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.kanban-placeholder-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+    opacity: 0.3;
+    animation: float 3s ease-in-out infinite;
+}
+
+.kanban-placeholder p {
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+}
+
+.kanban-placeholder-subtext {
+    font-size: 0.9rem;
+    opacity: 0.7;
+}
+
+/* Utility Classes */
+.hidden {
+    display: none;
 }
 
 /* Scrollbar */

@@ -5,16 +5,23 @@ const taskList = document.getElementById('taskList');
 const tasksCount = document.getElementById('tasksCount');
 const clearCompleted = document.getElementById('clearCompleted');
 const emptyState = document.getElementById('emptyState');
+const listViewBtn = document.getElementById('listViewBtn');
+const boardViewBtn = document.getElementById('boardViewBtn');
+const listViewContainer = document.getElementById('listViewContainer');
+const kanbanBoardContainer = document.getElementById('kanbanBoardContainer');
 
 // Task array (in-memory, resets on refresh)
 let tasks = [];
 
+// View state
+let currentView = 'list';
+
 // Initialize with some sample tasks
 function initializeSampleTasks() {
     const sampleTasks = [
-        { id: generateId(), text: 'Welcome to your todo list!', completed: true },
-        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false },
-        { id: generateId(), text: 'Add new tasks using the input above', completed: false },
+        { id: generateId(), text: 'Welcome to your todo list!', completed: true, status: 'done' },
+        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false, status: 'todo' },
+        { id: generateId(), text: 'Add new tasks using the input above', completed: false, status: 'todo' },
     ];
     tasks = sampleTasks;
     renderTasks();
@@ -30,7 +37,8 @@ function addTask(text) {
     const task = {
         id: generateId(),
         text: text.trim(),
-        completed: false
+        completed: false,
+        status: 'todo'
     };
     tasks.unshift(task); // Add to beginning
     renderTasks();
@@ -41,6 +49,12 @@ function toggleTask(id) {
     const task = tasks.find(t => t.id === id);
     if (task) {
         task.completed = !task.completed;
+        // Synchronize status with completed property
+        if (task.completed) {
+            task.status = 'done';
+        } else {
+            task.status = 'todo';
+        }
         renderTasks();
     }
 }
@@ -167,6 +181,42 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
+// View switching functions
+function switchView(view) {
+    currentView = view;
+
+    // Update button active states
+    if (view === 'list') {
+        listViewBtn.classList.add('active');
+        boardViewBtn.classList.remove('active');
+        listViewContainer.classList.remove('hidden');
+        kanbanBoardContainer.classList.add('hidden');
+    } else {
+        boardViewBtn.classList.add('active');
+        listViewBtn.classList.remove('active');
+        listViewContainer.classList.add('hidden');
+        kanbanBoardContainer.classList.remove('hidden');
+    }
+
+    // Save view preference to localStorage
+    localStorage.setItem('todoView', view);
+}
+
+// Load saved view preference
+function loadViewPreference() {
+    const savedView = localStorage.getItem('todoView');
+    if (savedView === 'board') {
+        switchView('board');
+    } else {
+        switchView('list');
+    }
+}
+
+// View toggle event listeners
+listViewBtn.addEventListener('click', () => switchView('list'));
+boardViewBtn.addEventListener('click', () => switchView('board'));
+
 // Initialize
+loadViewPreference();
 initializeSampleTasks();
 
