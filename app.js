@@ -5,16 +5,23 @@ const taskList = document.getElementById('taskList');
 const tasksCount = document.getElementById('tasksCount');
 const clearCompleted = document.getElementById('clearCompleted');
 const emptyState = document.getElementById('emptyState');
+const listViewBtn = document.getElementById('listViewBtn');
+const boardViewBtn = document.getElementById('boardViewBtn');
+const kanbanBoard = document.getElementById('kanbanBoard');
+const tasksSection = document.querySelector('.tasks-section');
 
 // Task array (in-memory, resets on refresh)
 let tasks = [];
 
+// Current view state (defaults to list view)
+let currentView = 'list';
+
 // Initialize with some sample tasks
 function initializeSampleTasks() {
     const sampleTasks = [
-        { id: generateId(), text: 'Welcome to your todo list!', completed: true },
-        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false },
-        { id: generateId(), text: 'Add new tasks using the input above', completed: false },
+        { id: generateId(), text: 'Welcome to your todo list!', completed: true, status: 'todo' },
+        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false, status: 'todo' },
+        { id: generateId(), text: 'Add new tasks using the input above', completed: false, status: 'todo' },
     ];
     tasks = sampleTasks;
     renderTasks();
@@ -30,7 +37,8 @@ function addTask(text) {
     const task = {
         id: generateId(),
         text: text.trim(),
-        completed: false
+        completed: false,
+        status: 'todo'
     };
     tasks.unshift(task); // Add to beginning
     renderTasks();
@@ -166,6 +174,33 @@ document.addEventListener('keydown', (e) => {
         taskInput.focus();
     }
 });
+
+// Switch view between list and board
+function switchView(view) {
+    currentView = view;
+
+    if (view === 'list') {
+        // Show list view
+        tasksSection.style.display = 'block';
+        kanbanBoard.style.display = 'none';
+
+        // Update button states
+        listViewBtn.classList.add('active');
+        boardViewBtn.classList.remove('active');
+    } else if (view === 'board') {
+        // Show board view
+        tasksSection.style.display = 'none';
+        kanbanBoard.style.display = 'block';
+
+        // Update button states
+        listViewBtn.classList.remove('active');
+        boardViewBtn.classList.add('active');
+    }
+}
+
+// View toggle event listeners
+listViewBtn.addEventListener('click', () => switchView('list'));
+boardViewBtn.addEventListener('click', () => switchView('board'));
 
 // Initialize
 initializeSampleTasks();

@@ -16,6 +16,16 @@
         <header class="header">
             <h1 class="title">Today's Tasks</h1>
             <p class="subtitle">Stay focused, get things done</p>
+            <div class="view-toggle">
+                <button class="view-btn active" id="listViewBtn">
+                    <span class="view-icon">☰</span>
+                    <span class="view-text">List</span>
+                </button>
+                <button class="view-btn" id="boardViewBtn">
+                    <span class="view-icon">▦</span>
+                    <span class="view-text">Board</span>
+                </button>
+            </div>
         </header>
 
         <form class="task-form" id="taskForm">
@@ -50,6 +60,10 @@
                 <p>No tasks yet. Add one above!</p>
             </div>
         </section>
+
+        <div class="kanban-board" id="kanbanBoard" style="display: none;">
+            <!-- Kanban board content will be added in a future ticket -->
+        </div>
     </main>
 
     <script src="app.js"></script>
