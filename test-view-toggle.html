@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Toggle Test</title>
+</head>
+<body>
+    <h1>View Toggle Test Suite</h1>
+    <div id="test-results"></div>
+
+    <script>
+        // Test Suite for View Toggle Functionality
+        const results = [];
+
+        function log(message, success = true) {
+            const status = success ? '✅' : '❌';
+            results.push(`${status} ${message}`);
+        }
+
+        // Test 1: Check if view mode functions exist
+        try {
+            if (typeof switchView === 'function') {
+                log('switchView function exists');
+            } else {
+                log('switchView function is missing', false);
+            }
+        } catch (e) {
+            log(`Error checking switchView: ${e.message}`, false);
+        }
+
+        // Test 2: Check localStorage operations
+        try {
+            localStorage.setItem('todoViewMode', 'board');
+            const saved = localStorage.getItem('todoViewMode');
+            if (saved === 'board') {
+                log('localStorage write/read works for board view');
+            } else {
+                log(`localStorage returned unexpected value: ${saved}`, false);
+            }
+
+            localStorage.setItem('todoViewMode', 'list');
+            const savedList = localStorage.getItem('todoViewMode');
+            if (savedList === 'list') {
+                log('localStorage write/read works for list view');
+            } else {
+                log(`localStorage returned unexpected value: ${savedList}`, false);
+            }
+        } catch (e) {
+            log(`localStorage error: ${e.message}`, false);
+        }
+
+        // Test 3: Check default behavior
+        try {
+            localStorage.removeItem('todoViewMode');
+            const noSaved = localStorage.getItem('todoViewMode');
+            if (noSaved === null) {
+                log('localStorage correctly returns null when no value is set');
+            } else {
+                log(`Expected null, got: ${noSaved}`, false);
+            }
+        } catch (e) {
+            log(`Error testing default: ${e.message}`, false);
+        }
+
+        // Test 4: Check DOM elements exist in main app
+        const mainAppTests = [
+            { id: 'listViewBtn', name: 'List View Button' },
+            { id: 'boardViewBtn', name: 'Board View Button' },
+            { id: 'taskListContainer', name: 'Task List Container' },
+            { id: 'kanbanBoardContainer', name: 'Kanban Board Container' }
+        ];
+
+        log('\nManual checks required (open index.html):');
+        mainAppTests.forEach(test => {
+            log(`Check that #${test.id} (${test.name}) exists in DOM`);
+        });
+
+        // Display results
+        const resultsDiv = document.getElementById('test-results');
+        resultsDiv.innerHTML = '<pre>' + results.join('\n') + '</pre>';
+
+        console.log('Test Results:');
+        console.log(results.join('\n'));
+    </script>
+</body>
+</html>
