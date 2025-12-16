@@ -79,6 +79,7 @@ body {
 .header {
     text-align: center;
     margin-bottom: 48px;
+    position: relative;
 }
 
 .title {
@@ -96,6 +97,51 @@ body {
     color: var(--text-secondary);
     font-weight: 300;
     animation: slideDown 0.5s ease-out 0.2s both;
+}
+
+/* View Switcher */
+.view-switcher {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 24px;
+    animation: slideDown 0.5s ease-out 0.25s both;
+}
+
+.view-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.view-btn svg {
+    transition: all 0.3s ease;
+}
+
+.view-btn:hover {
+    border-color: var(--accent);
+    color: var(--text-primary);
+    background: var(--bg-hover);
+}
+
+.view-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg-primary);
+}
+
+.view-btn.active svg {
+    stroke: var(--bg-primary);
 }
 
 @keyframes slideDown {
@@ -417,6 +463,44 @@ body {
     .delete-btn {
         opacity: 1;
     }
+}
+
+/* Board View */
+.board-view {
+    display: none;
+    background: var(--bg-secondary);
+    border-radius: 24px;
+    padding: 48px 24px;
+    border: 1px solid var(--border);
+    animation: slideUp 0.5s ease-out 0.4s both;
+}
+
+.board-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 24px;
+}
+
+.board-placeholder-icon {
+    font-size: 4rem;
+    margin-bottom: 24px;
+    animation: float 3s ease-in-out infinite;
+}
+
+.board-placeholder p {
+    font-size: 1.25rem;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.board-placeholder-subtitle {
+    font-size: 1rem;
+    color: var(--text-muted);
+    font-weight: 400;
 }
 
 /* Scrollbar */
