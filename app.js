@@ -12,9 +12,9 @@ let tasks = [];
 // Initialize with some sample tasks
 function initializeSampleTasks() {
     const sampleTasks = [
-        { id: generateId(), text: 'Welcome to your todo list!', completed: true },
-        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false },
-        { id: generateId(), text: 'Add new tasks using the input above', completed: false },
+        { id: generateId(), text: 'Welcome to your todo list!', completed: true, status: 'done' },
+        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false, status: 'todo' },
+        { id: generateId(), text: 'Add new tasks using the input above', completed: false, status: 'todo' },
     ];
     tasks = sampleTasks;
     renderTasks();
@@ -25,12 +25,27 @@ function generateId() {
     return Date.now().toString(36) + Math.random().toString(36).substr(2);
 }
 
+// Synchronize status and completed fields
+// This ensures two-way data consistency between the fields
+function syncTaskState(task, changedField, newValue) {
+    if (changedField === 'status') {
+        // status changed: update completed accordingly
+        task.status = newValue;
+        task.completed = (newValue === 'done');
+    } else if (changedField === 'completed') {
+        // completed changed: update status accordingly
+        task.completed = newValue;
+        task.status = newValue ? 'done' : 'todo';
+    }
+}
+
 // Add a new task
 function addTask(text) {
     const task = {
         id: generateId(),
         text: text.trim(),
-        completed: false
+        completed: false,
+        status: 'todo'
     };
     tasks.unshift(task); // Add to beginning
     renderTasks();
@@ -40,7 +55,14 @@ function addTask(text) {
 function toggleTask(id) {
     const task = tasks.find(t => t.id === id);
     if (task) {
-        task.completed = !task.completed;
+        // Handle backward compatibility: if task doesn't have status, infer from completed
+        if (!task.status) {
+            task.status = task.completed ? 'done' : 'todo';
+        }
+
+        // Toggle completed and sync status
+        const newCompletedValue = !task.completed;
+        syncTaskState(task, 'completed', newCompletedValue);
         renderTasks();
     }
 }
