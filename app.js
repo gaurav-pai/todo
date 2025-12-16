@@ -5,9 +5,16 @@ const taskList = document.getElementById('taskList');
 const tasksCount = document.getElementById('tasksCount');
 const clearCompleted = document.getElementById('clearCompleted');
 const emptyState = document.getElementById('emptyState');
+const listViewBtn = document.getElementById('listViewBtn');
+const boardViewBtn = document.getElementById('boardViewBtn');
+const taskListContainer = document.getElementById('taskListContainer');
+const kanbanBoardContainer = document.getElementById('kanbanBoardContainer');
 
 // Task array (in-memory, resets on refresh)
 let tasks = [];
+
+// View state management
+let currentView = 'list'; // 'list' or 'board'
 
 // Initialize with some sample tasks
 function initializeSampleTasks() {
@@ -157,15 +164,53 @@ function escapeHtml(text) {
 // Render all tasks
 function renderTasks() {
     taskList.innerHTML = '';
-    
+
     tasks.forEach((task, index) => {
         const taskElement = createTaskElement(task);
         taskElement.style.animationDelay = `${index * 0.05}s`;
         taskList.appendChild(taskElement);
     });
-    
+
     updateTaskCount();
     toggleEmptyState();
+}
+
+// Switch between list and board views
+function switchView(view) {
+    if (view !== 'list' && view !== 'board') {
+        console.error('Invalid view:', view);
+        return;
+    }
+
+    currentView = view;
+
+    // Update button states
+    if (view === 'list') {
+        listViewBtn.classList.add('active');
+        boardViewBtn.classList.remove('active');
+        taskListContainer.style.display = 'block';
+        kanbanBoardContainer.style.display = 'none';
+    } else {
+        listViewBtn.classList.remove('active');
+        boardViewBtn.classList.add('active');
+        taskListContainer.style.display = 'none';
+        kanbanBoardContainer.style.display = 'block';
+    }
+
+    // Save to localStorage
+    localStorage.setItem('todoViewMode', view);
+}
+
+// Load view mode from localStorage
+function loadViewMode() {
+    const savedView = localStorage.getItem('todoViewMode');
+
+    // Default to 'list' if no saved view or invalid value
+    if (savedView === 'board') {
+        switchView('board');
+    } else {
+        switchView('list');
+    }
 }
 
 // Event Listeners
@@ -181,6 +226,10 @@ taskForm.addEventListener('submit', (e) => {
 
 clearCompleted.addEventListener('click', clearCompletedTasks);
 
+// View toggle buttons
+listViewBtn.addEventListener('click', () => switchView('list'));
+boardViewBtn.addEventListener('click', () => switchView('board'));
+
 // Keyboard shortcut: Focus input with '/'
 document.addEventListener('keydown', (e) => {
     if (e.key === '/' && document.activeElement !== taskInput) {
@@ -190,5 +239,6 @@ document.addEventListener('keydown', (e) => {
 });
 
 // Initialize
+loadViewMode(); // Load saved view preference first
 initializeSampleTasks();
 
