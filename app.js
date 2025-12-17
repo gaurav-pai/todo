@@ -9,6 +9,16 @@ const emptyState = document.getElementById('emptyState');
 // Task array (in-memory, resets on refresh)
 let tasks = [];
 
+// Migrate existing tasks to include status field
+function migrateTasks() {
+    tasks.forEach(task => {
+        if (!task.status) {
+            // Migration logic: map completed boolean to status field
+            task.status = task.completed ? 'done' : 'todo';
+        }
+    });
+}
+
 // Initialize with some sample tasks
 function initializeSampleTasks() {
     const sampleTasks = [
@@ -17,6 +27,7 @@ function initializeSampleTasks() {
         { id: generateId(), text: 'Add new tasks using the input above', completed: false },
     ];
     tasks = sampleTasks;
+    migrateTasks(); // Apply migration to add status field
     renderTasks();
 }
 
@@ -30,7 +41,8 @@ function addTask(text) {
     const task = {
         id: generateId(),
         text: text.trim(),
-        completed: false
+        completed: false,
+        status: 'todo'
     };
     tasks.unshift(task); // Add to beginning
     renderTasks();
@@ -41,6 +53,12 @@ function toggleTask(id) {
     const task = tasks.find(t => t.id === id);
     if (task) {
         task.completed = !task.completed;
+        // Synchronize status with completed field
+        if (task.completed) {
+            task.status = 'done';
+        } else {
+            task.status = 'todo';
+        }
         renderTasks();
     }
 }
