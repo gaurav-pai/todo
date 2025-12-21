@@ -1,0 +1,259 @@
+/* Kanban Board Styles */
+
+/* Board Container */
+.kanban-board {
+    background: var(--bg-secondary);
+    border-radius: 24px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    animation: slideUp 0.5s ease-out 0.4s both;
+}
+
+/* Columns Container */
+.kanban-columns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+}
+
+/* Individual Column */
+.kanban-column {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 16px;
+    min-width: 260px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Column Header */
+.column-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.column-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+}
+
+.column-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 8px;
+    background: var(--bg-hover);
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+/* Column Tasks Container */
+.column-tasks {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    min-height: 100px;
+}
+
+/* Task Card */
+.task-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    transition: all 0.3s ease;
+    animation: cardSlideIn 0.3s ease-out;
+}
+
+@keyframes cardSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.task-card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 2px 8px var(--shadow);
+    transform: translateY(-2px);
+}
+
+/* Task card in Done column - muted style */
+.kanban-column[data-status="done"] .task-card {
+    opacity: 0.6;
+}
+
+.kanban-column[data-status="done"] .task-card .task-card-text {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+/* Task Card Text */
+.task-card-text {
+    flex: 1;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    line-height: 1.4;
+    word-break: break-word;
+    transition: all 0.3s ease;
+}
+
+/* Delete Button in Card */
+.task-card .card-delete-btn {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-radius: 6px;
+    opacity: 0;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.task-card:hover .card-delete-btn {
+    opacity: 1;
+}
+
+.card-delete-btn:hover {
+    background: rgba(217, 115, 115, 0.15);
+    color: var(--danger);
+}
+
+/* Removing animation for cards */
+.task-card.removing {
+    animation: cardSlideOut 0.3s ease-out forwards;
+}
+
+@keyframes cardSlideOut {
+    to {
+        opacity: 0;
+        transform: scale(0.9);
+        height: 0;
+        padding: 0;
+        margin: 0;
+    }
+}
+
+/* Empty column state */
+.column-tasks:empty::after {
+    content: 'No tasks';
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+/* Responsive Design */
+@media (max-width: 900px) {
+    .kanban-columns {
+        grid-template-columns: repeat(3, minmax(240px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .kanban-board {
+        padding: 16px;
+    }
+
+    .kanban-columns {
+        grid-template-columns: repeat(3, minmax(220px, 1fr));
+        gap: 12px;
+    }
+
+    .kanban-column {
+        min-width: 220px;
+        padding: 12px;
+    }
+
+    .task-card {
+        padding: 12px 14px;
+    }
+
+    .card-delete-btn {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 600px) {
+    .kanban-columns {
+        grid-template-columns: repeat(3, minmax(200px, 1fr));
+        gap: 10px;
+    }
+
+    .kanban-column {
+        min-width: 200px;
+        padding: 10px;
+    }
+
+    .column-header {
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+    }
+
+    .column-title {
+        font-size: 0.8rem;
+    }
+
+    .column-count {
+        min-width: 22px;
+        height: 22px;
+        font-size: 0.75rem;
+    }
+
+    .task-card {
+        padding: 10px 12px;
+        gap: 10px;
+    }
+
+    .task-card-text {
+        font-size: 0.9rem;
+    }
+}
+
+/* Custom Scrollbar for Kanban Columns */
+.kanban-columns::-webkit-scrollbar {
+    height: 8px;
+}
+
+.kanban-columns::-webkit-scrollbar-track {
+    background: var(--bg-secondary);
+    border-radius: 4px;
+}
+
+.kanban-columns::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 4px;
+}
+
+.kanban-columns::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+}
