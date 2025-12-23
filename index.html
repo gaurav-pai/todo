@@ -40,7 +40,7 @@
                 <span class="tasks-count" id="tasksCount">0 tasks</span>
                 <button class="clear-btn" id="clearCompleted">Clear completed</button>
             </div>
-            
+
             <ul class="task-list" id="taskList">
                 <!-- Tasks will be inserted here -->
             </ul>
@@ -50,9 +50,16 @@
                 <p>No tasks yet. Add one above!</p>
             </div>
         </section>
+
+        <!-- Kanban Board Container -->
+        <section class="kanban-board" id="kanbanBoard" style="display: none;">
+            <!-- Board will be rendered here by kanban.js -->
+        </section>
     </main>
 
     <script src="app.js"></script>
+    <script src="kanban.js"></script>
+    <link rel="stylesheet" href="kanban.css">
 </body>
 </html>
 

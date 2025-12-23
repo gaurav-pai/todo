@@ -12,12 +12,23 @@ let tasks = [];
 // Initialize with some sample tasks
 function initializeSampleTasks() {
     const sampleTasks = [
-        { id: generateId(), text: 'Welcome to your todo list!', completed: true },
-        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false },
-        { id: generateId(), text: 'Add new tasks using the input above', completed: false },
+        { id: generateId(), text: 'Welcome to your todo list!', completed: true, status: 'done' },
+        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false, status: 'todo' },
+        { id: generateId(), text: 'Add new tasks using the input above', completed: false, status: 'todo' },
     ];
     tasks = sampleTasks;
+    migrateTaskStatus();
     renderTasks();
+}
+
+// Migrate existing tasks to include status field
+function migrateTaskStatus() {
+    tasks = tasks.map(task => {
+        if (!task.status) {
+            task.status = task.completed ? 'done' : 'todo';
+        }
+        return task;
+    });
 }
 
 // Generate unique ID
@@ -30,7 +41,8 @@ function addTask(text) {
     const task = {
         id: generateId(),
         text: text.trim(),
-        completed: false
+        completed: false,
+        status: 'todo'
     };
     tasks.unshift(task); // Add to beginning
     renderTasks();
@@ -41,6 +53,7 @@ function toggleTask(id) {
     const task = tasks.find(t => t.id === id);
     if (task) {
         task.completed = !task.completed;
+        task.status = task.completed ? 'done' : 'todo';
         renderTasks();
     }
 }
@@ -135,15 +148,20 @@ function escapeHtml(text) {
 // Render all tasks
 function renderTasks() {
     taskList.innerHTML = '';
-    
+
     tasks.forEach((task, index) => {
         const taskElement = createTaskElement(task);
         taskElement.style.animationDelay = `${index * 0.05}s`;
         taskList.appendChild(taskElement);
     });
-    
+
     updateTaskCount();
     toggleEmptyState();
+
+    // Update kanban board if it exists
+    if (typeof renderKanbanBoard === 'function') {
+        renderKanbanBoard();
+    }
 }
 
 // Event Listeners
