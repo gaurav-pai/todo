@@ -6,8 +6,47 @@ const tasksCount = document.getElementById('tasksCount');
 const clearCompleted = document.getElementById('clearCompleted');
 const emptyState = document.getElementById('emptyState');
 
-// Task array (in-memory, resets on refresh)
-let tasks = [];
+// Application state (with localStorage persistence)
+let state = {
+    tasks: [],
+    currentView: 'list'
+};
+
+// Convenience reference to tasks array
+let tasks = state.tasks;
+
+// LocalStorage key
+const STORAGE_KEY = 'todoAppState';
+
+// Save state to localStorage
+function saveStateToLocalStorage() {
+    try {
+        const stateToSave = {
+            tasks: state.tasks,
+            currentView: state.currentView
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
+    } catch (error) {
+        console.error('Failed to save state to localStorage:', error);
+    }
+}
+
+// Load state from localStorage
+function loadStateFromLocalStorage() {
+    try {
+        const savedState = localStorage.getItem(STORAGE_KEY);
+        if (savedState) {
+            const parsedState = JSON.parse(savedState);
+            state.tasks = parsedState.tasks || [];
+            state.currentView = parsedState.currentView || 'list';
+            tasks = state.tasks; // Update reference
+            return true;
+        }
+    } catch (error) {
+        console.error('Failed to load state from localStorage:', error);
+    }
+    return false;
+}
 
 // Initialize with some sample tasks
 function initializeSampleTasks() {
@@ -16,7 +55,9 @@ function initializeSampleTasks() {
         { id: generateId(), text: 'Click the checkbox to complete a task', completed: false },
         { id: generateId(), text: 'Add new tasks using the input above', completed: false },
     ];
-    tasks = sampleTasks;
+    state.tasks = sampleTasks;
+    tasks = state.tasks; // Update reference
+    saveStateToLocalStorage();
     renderTasks();
 }
 
@@ -33,6 +74,7 @@ function addTask(text) {
         completed: false
     };
     tasks.unshift(task); // Add to beginning
+    saveStateToLocalStorage();
     renderTasks();
 }
 
@@ -41,6 +83,7 @@ function toggleTask(id) {
     const task = tasks.find(t => t.id === id);
     if (task) {
         task.completed = !task.completed;
+        saveStateToLocalStorage();
         renderTasks();
     }
 }
@@ -51,7 +94,9 @@ function deleteTask(id) {
     if (taskElement) {
         taskElement.classList.add('removing');
         setTimeout(() => {
-            tasks = tasks.filter(t => t.id !== id);
+            state.tasks = tasks.filter(t => t.id !== id);
+            tasks = state.tasks; // Update reference
+            saveStateToLocalStorage();
             renderTasks();
         }, 300);
     }
@@ -61,9 +106,11 @@ function deleteTask(id) {
 function clearCompletedTasks() {
     const completedElements = document.querySelectorAll('.task-item.completed');
     completedElements.forEach(el => el.classList.add('removing'));
-    
+
     setTimeout(() => {
-        tasks = tasks.filter(t => !t.completed);
+        state.tasks = tasks.filter(t => !t.completed);
+        tasks = state.tasks; // Update reference
+        saveStateToLocalStorage();
         renderTasks();
     }, 300);
 }
@@ -167,6 +214,20 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-// Initialize
-initializeSampleTasks();
+// Initialize application
+function initializeApp() {
+    // Try to load state from localStorage
+    const hasLoadedState = loadStateFromLocalStorage();
+
+    if (hasLoadedState) {
+        // State was loaded from localStorage
+        renderTasks();
+    } else {
+        // No saved state, initialize with sample tasks
+        initializeSampleTasks();
+    }
+}
+
+// Start the application
+initializeApp();
 
