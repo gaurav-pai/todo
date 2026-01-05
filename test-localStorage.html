@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalStorage Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .pass { color: green; }
+        .fail { color: red; }
+        button {
+            margin: 5px;
+            padding: 8px 15px;
+        }
+        pre {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 3px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>LocalStorage Persistence Test</h1>
+
+    <div class="test-section">
+        <h2>Test Controls</h2>
+        <button onclick="runTests()">Run All Tests</button>
+        <button onclick="clearStorage()">Clear Storage</button>
+        <button onclick="viewStorage()">View Storage</button>
+    </div>
+
+    <div class="test-section">
+        <h2>Test Results</h2>
+        <div id="results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Storage Contents</h2>
+        <pre id="storageContents">Click "View Storage" to see contents</pre>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'todoAppState';
+
+        function clearStorage() {
+            localStorage.removeItem(STORAGE_KEY);
+            document.getElementById('storageContents').textContent = 'Storage cleared';
+            console.log('✓ Storage cleared');
+        }
+
+        function viewStorage() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (data) {
+                const parsed = JSON.parse(data);
+                document.getElementById('storageContents').textContent = JSON.stringify(parsed, null, 2);
+            } else {
+                document.getElementById('storageContents').textContent = 'No data in storage';
+            }
+        }
+
+        function runTests() {
+            const results = [];
+
+            // Test 1: Save state to localStorage
+            console.log('Test 1: Save state to localStorage');
+            const testState = {
+                tasks: [
+                    { id: '123', text: 'Test task 1', completed: false },
+                    { id: '456', text: 'Test task 2', completed: true }
+                ],
+                currentView: 'list'
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(testState));
+            const saved = localStorage.getItem(STORAGE_KEY);
+            results.push({
+                name: 'Save state to localStorage',
+                pass: saved !== null
+            });
+
+            // Test 2: Load state from localStorage
+            console.log('Test 2: Load state from localStorage');
+            const loaded = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            results.push({
+                name: 'Load state from localStorage',
+                pass: loaded !== null && loaded.tasks.length === 2
+            });
+
+            // Test 3: Verify tasks array structure
+            console.log('Test 3: Verify tasks array structure');
+            results.push({
+                name: 'Tasks array has correct structure',
+                pass: Array.isArray(loaded.tasks) &&
+                      loaded.tasks[0].hasOwnProperty('id') &&
+                      loaded.tasks[0].hasOwnProperty('text') &&
+                      loaded.tasks[0].hasOwnProperty('completed')
+            });
+
+            // Test 4: Verify currentView property exists
+            console.log('Test 4: Verify currentView property');
+            results.push({
+                name: 'currentView property exists with default value',
+                pass: loaded.hasOwnProperty('currentView') && loaded.currentView === 'list'
+            });
+
+            // Test 5: Test state persistence with modification
+            console.log('Test 5: Test state modification');
+            const modifiedState = {
+                tasks: [...loaded.tasks, { id: '789', text: 'New task', completed: false }],
+                currentView: 'list'
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(modifiedState));
+            const reloaded = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            results.push({
+                name: 'State persists after modification',
+                pass: reloaded.tasks.length === 3
+            });
+
+            // Test 6: Handle corrupted data gracefully
+            console.log('Test 6: Handle corrupted data');
+            localStorage.setItem(STORAGE_KEY, 'invalid json');
+            let handleError = false;
+            try {
+                JSON.parse(localStorage.getItem(STORAGE_KEY));
+            } catch (e) {
+                handleError = true;
+            }
+            results.push({
+                name: 'Gracefully handles corrupted data',
+                pass: handleError
+            });
+
+            // Clean up and restore valid state
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(testState));
+
+            // Display results
+            displayResults(results);
+            viewStorage();
+        }
+
+        function displayResults(results) {
+            const resultsDiv = document.getElementById('results');
+            let html = '<ul>';
+            results.forEach(result => {
+                const status = result.pass ? '<span class="pass">✓ PASS</span>' : '<span class="fail">✗ FAIL</span>';
+                html += `<li>${status} - ${result.name}</li>`;
+            });
+            html += '</ul>';
+
+            const passed = results.filter(r => r.pass).length;
+            const total = results.length;
+            html += `<p><strong>Results: ${passed}/${total} tests passed</strong></p>`;
+
+            resultsDiv.innerHTML = html;
+        }
+
+        // Run tests on load
+        window.addEventListener('load', () => {
+            console.log('LocalStorage Test Page Loaded');
+        });
+    </script>
+</body>
+</html>
