@@ -9,15 +9,18 @@ const emptyState = document.getElementById('emptyState');
 // Task array (in-memory, resets on refresh)
 let tasks = [];
 
+// View state
+let currentView = 'list'; // 'list' or 'board'
+
 // Initialize with some sample tasks
 function initializeSampleTasks() {
     const sampleTasks = [
-        { id: generateId(), text: 'Welcome to your todo list!', completed: true },
-        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false },
-        { id: generateId(), text: 'Add new tasks using the input above', completed: false },
+        { id: generateId(), text: 'Welcome to your todo list!', completed: true, status: 'done' },
+        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false, status: 'todo' },
+        { id: generateId(), text: 'Add new tasks using the input above', completed: false, status: 'todo' },
     ];
     tasks = sampleTasks;
-    renderTasks();
+    render();
 }
 
 // Generate unique ID
@@ -26,14 +29,15 @@ function generateId() {
 }
 
 // Add a new task
-function addTask(text) {
+function addTask(text, status = 'todo') {
     const task = {
         id: generateId(),
         text: text.trim(),
-        completed: false
+        completed: status === 'done',
+        status: status
     };
     tasks.unshift(task); // Add to beginning
-    renderTasks();
+    render();
 }
 
 // Toggle task completion
@@ -41,7 +45,13 @@ function toggleTask(id) {
     const task = tasks.find(t => t.id === id);
     if (task) {
         task.completed = !task.completed;
-        renderTasks();
+        // Sync status with completed state
+        if (task.completed) {
+            task.status = 'done';
+        } else if (task.status === 'done') {
+            task.status = 'todo';
+        }
+        render();
     }
 }
 
@@ -52,19 +62,19 @@ function deleteTask(id) {
         taskElement.classList.add('removing');
         setTimeout(() => {
             tasks = tasks.filter(t => t.id !== id);
-            renderTasks();
+            render();
         }, 300);
     }
 }
 
 // Clear all completed tasks
 function clearCompletedTasks() {
-    const completedElements = document.querySelectorAll('.task-item.completed');
+    const completedElements = document.querySelectorAll('.task-item.completed, .kanban-card.completed');
     completedElements.forEach(el => el.classList.add('removing'));
-    
+
     setTimeout(() => {
         tasks = tasks.filter(t => !t.completed);
-        renderTasks();
+        render();
     }, 300);
 }
 
@@ -135,15 +145,59 @@ function escapeHtml(text) {
 // Render all tasks
 function renderTasks() {
     taskList.innerHTML = '';
-    
+
     tasks.forEach((task, index) => {
         const taskElement = createTaskElement(task);
         taskElement.style.animationDelay = `${index * 0.05}s`;
         taskList.appendChild(taskElement);
     });
-    
+
     updateTaskCount();
     toggleEmptyState();
+}
+
+// Main render function that switches between views
+function render() {
+    if (currentView === 'list') {
+        renderTasks();
+    } else {
+        renderKanbanBoard(tasks);
+    }
+}
+
+// Switch view
+function switchView(view) {
+    currentView = view;
+
+    // Update view toggle buttons
+    const listViewBtn = document.getElementById('listViewBtn');
+    const boardViewBtn = document.getElementById('boardViewBtn');
+
+    if (listViewBtn && boardViewBtn) {
+        if (view === 'list') {
+            listViewBtn.classList.add('active');
+            boardViewBtn.classList.remove('active');
+        } else {
+            listViewBtn.classList.remove('active');
+            boardViewBtn.classList.add('active');
+        }
+    }
+
+    // Show/hide appropriate view
+    const tasksSection = document.querySelector('.tasks-section');
+    const kanbanBoard = document.getElementById('kanbanBoard');
+
+    if (tasksSection && kanbanBoard) {
+        if (view === 'list') {
+            tasksSection.style.display = 'block';
+            kanbanBoard.style.display = 'none';
+        } else {
+            tasksSection.style.display = 'none';
+            kanbanBoard.style.display = 'flex';
+        }
+    }
+
+    render();
 }
 
 // Event Listeners
