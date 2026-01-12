@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Todo List</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="kanban.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
@@ -50,9 +51,15 @@
                 <p>No tasks yet. Add one above!</p>
             </div>
         </section>
+
+        <!-- Kanban Board Container (initially hidden) -->
+        <div class="kanban-board" id="kanbanBoard">
+            <!-- Kanban columns will be dynamically generated here -->
+        </div>
     </main>
 
     <script src="app.js"></script>
+    <script src="kanban.js"></script>
 </body>
 </html>
 
