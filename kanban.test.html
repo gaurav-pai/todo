@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanban Board Tests</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="kanban.css">
+    <style>
+        .test-container {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .test-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-results {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .test-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        .test-item:last-child {
+            border-bottom: none;
+        }
+        .test-pass {
+            color: var(--success);
+        }
+        .test-fail {
+            color: var(--danger);
+        }
+        .test-status {
+            font-size: 1.2em;
+            min-width: 30px;
+        }
+        .board-preview {
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-pattern"></div>
+
+    <main class="test-container">
+        <header class="test-header">
+            <h1 class="title">Kanban Board Tests</h1>
+            <p class="subtitle">Validating the static Kanban board implementation</p>
+        </header>
+
+        <div class="test-results" id="testResults">
+            <!-- Test results will be inserted here -->
+        </div>
+
+        <div class="board-preview">
+            <h2 style="color: var(--text-secondary); margin-bottom: 20px;">Board Preview (visible for testing):</h2>
+            <!-- Kanban Board Container - Made visible for testing -->
+            <div class="kanban-board visible" id="kanbanBoard">
+                <!-- Kanban columns will be dynamically generated here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Load app.js first for tasks array and escapeHtml function -->
+    <script src="app.js"></script>
+    <!-- Load kanban.js for renderKanbanBoard function -->
+    <script src="kanban.js"></script>
+
+    <script>
+        // Test Suite
+        const tests = [];
+
+        function addTest(name, testFn) {
+            tests.push({ name, testFn });
+        }
+
+        function runTests() {
+            const results = [];
+
+            // Render the board first
+            renderKanbanBoard();
+
+            for (const test of tests) {
+                try {
+                    const passed = test.testFn();
+                    results.push({ name: test.name, passed, error: null });
+                } catch (error) {
+                    results.push({ name: test.name, passed: false, error: error.message });
+                }
+            }
+
+            displayResults(results);
+        }
+
+        function displayResults(results) {
+            const container = document.getElementById('testResults');
+            const passedCount = results.filter(r => r.passed).length;
+            const totalCount = results.length;
+
+            let html = `<h2 style="color: var(--text-primary); margin-bottom: 15px;">Results: ${passedCount}/${totalCount} tests passed</h2>`;
+
+            for (const result of results) {
+                const statusIcon = result.passed ? '✓' : '✗';
+                const statusClass = result.passed ? 'test-pass' : 'test-fail';
+                html += `
+                    <div class="test-item">
+                        <span class="test-status ${statusClass}">${statusIcon}</span>
+                        <span style="color: var(--text-primary);">${result.name}</span>
+                        ${result.error ? `<span style="color: var(--danger); margin-left: auto;">${result.error}</span>` : ''}
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // Test 1: Kanban board container exists
+        addTest('Kanban board container exists', () => {
+            const board = document.getElementById('kanbanBoard');
+            return board !== null;
+        });
+
+        // Test 2: Board has 3 columns
+        addTest('Board renders 3 columns', () => {
+            const columns = document.querySelectorAll('.kanban-column');
+            return columns.length === 3;
+        });
+
+        // Test 3: Columns have correct headers
+        addTest('Columns have correct headers (To Do, In Progress, Done)', () => {
+            const headers = document.querySelectorAll('.kanban-column-title');
+            const headerTexts = Array.from(headers).map(h => h.textContent.trim());
+            return headerTexts.includes('To Do') &&
+                   headerTexts.includes('In Progress') &&
+                   headerTexts.includes('Done');
+        });
+
+        // Test 4: Columns have correct data-status attributes
+        addTest('Columns have correct data-status attributes', () => {
+            const columns = document.querySelectorAll('.kanban-column');
+            const statuses = Array.from(columns).map(c => c.dataset.status);
+            return statuses.includes('todo') &&
+                   statuses.includes('inProgress') &&
+                   statuses.includes('done');
+        });
+
+        // Test 5: Each column header displays task count
+        addTest('Each column header displays task count', () => {
+            const counts = document.querySelectorAll('.kanban-column-count');
+            return counts.length === 3 && Array.from(counts).every(c => !isNaN(parseInt(c.textContent)));
+        });
+
+        // Test 6: Tasks array has status property
+        addTest('Tasks have status property', () => {
+            return tasks.every(task =>
+                task.status === 'todo' ||
+                task.status === 'inProgress' ||
+                task.status === 'done'
+            );
+        });
+
+        // Test 7: Task cards are rendered
+        addTest('Task cards are rendered with correct structure', () => {
+            const cards = document.querySelectorAll('.kanban-card');
+            return cards.length > 0 && Array.from(cards).every(card => {
+                return card.querySelector('.kanban-card-text') !== null &&
+                       card.dataset.id !== undefined;
+            });
+        });
+
+        // Test 8: Done column tasks are in the done column
+        addTest('Tasks are placed in correct columns based on status', () => {
+            const doneTasks = tasks.filter(t => t.status === 'done');
+            const doneColumn = document.querySelector('.kanban-column[data-status="done"] .kanban-column-content');
+            const doneCards = doneColumn.querySelectorAll('.kanban-card');
+
+            const todoTasks = tasks.filter(t => t.status === 'todo');
+            const todoColumn = document.querySelector('.kanban-column[data-status="todo"] .kanban-column-content');
+            const todoCards = todoColumn.querySelectorAll('.kanban-card');
+
+            return doneCards.length === doneTasks.length && todoCards.length === todoTasks.length;
+        });
+
+        // Test 9: renderKanbanBoard function exists
+        addTest('renderKanbanBoard function exists and is callable', () => {
+            return typeof renderKanbanBoard === 'function';
+        });
+
+        // Test 10: escapeHtml is used (verify task text is escaped)
+        addTest('Task text is properly rendered using escapeHtml', () => {
+            // Add a task with special characters
+            const testId = 'test-' + Date.now();
+            const originalLength = tasks.length;
+            tasks.push({
+                id: testId,
+                text: '<script>alert("XSS")</script>',
+                completed: false,
+                status: 'todo'
+            });
+
+            renderKanbanBoard();
+
+            const card = document.querySelector(`[data-id="${testId}"]`);
+            const cardText = card ? card.querySelector('.kanban-card-text').textContent : '';
+
+            // Clean up
+            tasks.pop();
+            renderKanbanBoard();
+
+            // The text should be escaped (not executed as HTML)
+            return cardText.includes('<script>') || cardText.includes('&lt;script&gt;');
+        });
+
+        // Test 11: KANBAN_COLUMNS configuration exists
+        addTest('KANBAN_COLUMNS configuration is correctly defined', () => {
+            return typeof KANBAN_COLUMNS !== 'undefined' &&
+                   KANBAN_COLUMNS.length === 3 &&
+                   KANBAN_COLUMNS.some(c => c.status === 'todo') &&
+                   KANBAN_COLUMNS.some(c => c.status === 'inProgress') &&
+                   KANBAN_COLUMNS.some(c => c.status === 'done');
+        });
+
+        // Test 12: Task count is accurate
+        addTest('Task counts are accurate', () => {
+            const todoCount = tasks.filter(t => t.status === 'todo').length;
+            const inProgressCount = tasks.filter(t => t.status === 'inProgress').length;
+            const doneCount = tasks.filter(t => t.status === 'done').length;
+
+            const todoColumn = document.querySelector('.kanban-column[data-status="todo"]');
+            const inProgressColumn = document.querySelector('.kanban-column[data-status="inProgress"]');
+            const doneColumn = document.querySelector('.kanban-column[data-status="done"]');
+
+            const displayedTodoCount = parseInt(todoColumn.querySelector('.kanban-column-count').textContent);
+            const displayedInProgressCount = parseInt(inProgressColumn.querySelector('.kanban-column-count').textContent);
+            const displayedDoneCount = parseInt(doneColumn.querySelector('.kanban-column-count').textContent);
+
+            return displayedTodoCount === todoCount &&
+                   displayedInProgressCount === inProgressCount &&
+                   displayedDoneCount === doneCount;
+        });
+
+        // Run tests when page loads
+        runTests();
+    </script>
+</body>
+</html>
