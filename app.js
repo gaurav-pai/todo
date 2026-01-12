@@ -9,12 +9,15 @@ const emptyState = document.getElementById('emptyState');
 // Task array (in-memory, resets on refresh)
 let tasks = [];
 
+// View state: 'list' or 'board'
+let currentView = 'list';
+
 // Initialize with some sample tasks
 function initializeSampleTasks() {
     const sampleTasks = [
-        { id: generateId(), text: 'Welcome to your todo list!', completed: true },
-        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false },
-        { id: generateId(), text: 'Add new tasks using the input above', completed: false },
+        { id: generateId(), text: 'Welcome to your todo list!', completed: true, status: 'done' },
+        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false, status: 'todo' },
+        { id: generateId(), text: 'Add new tasks using the input above', completed: false, status: 'todo' },
     ];
     tasks = sampleTasks;
     renderTasks();
@@ -30,17 +33,41 @@ function addTask(text) {
     const task = {
         id: generateId(),
         text: text.trim(),
-        completed: false
+        completed: false,
+        status: 'todo'
     };
     tasks.unshift(task); // Add to beginning
     renderTasks();
+}
+
+// Synchronize completed and status properties
+function syncTaskStatus(task, newCompleted) {
+    task.completed = newCompleted;
+    if (newCompleted) {
+        task.status = 'done';
+    } else if (task.status === 'done') {
+        // Only change status from 'done' to 'todo' if it was 'done'
+        task.status = 'todo';
+    }
+    // If status was 'todo' or 'inProgress' and completed is now false, keep status as-is
+}
+
+// Update task status and sync completed property
+function setTaskStatus(id, newStatus) {
+    const task = tasks.find(t => t.id === id);
+    if (task) {
+        task.status = newStatus;
+        // Sync completed property based on status
+        task.completed = (newStatus === 'done');
+        renderTasks();
+    }
 }
 
 // Toggle task completion
 function toggleTask(id) {
     const task = tasks.find(t => t.id === id);
     if (task) {
-        task.completed = !task.completed;
+        syncTaskStatus(task, !task.completed);
         renderTasks();
     }
 }
@@ -167,6 +194,39 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
+// View toggle elements (will be initialized after DOM is ready)
+let listViewBtn, boardViewBtn;
+
+// Set the current view and update UI
+function setView(view) {
+    currentView = view;
+
+    // Update body class for view-based styling
+    document.body.classList.remove('view-list', 'view-board');
+    document.body.classList.add(`view-${view}`);
+
+    // Update toggle button active states
+    if (listViewBtn && boardViewBtn) {
+        listViewBtn.classList.toggle('active', view === 'list');
+        boardViewBtn.classList.toggle('active', view === 'board');
+    }
+}
+
+// Initialize view toggle buttons
+function initializeViewToggle() {
+    listViewBtn = document.getElementById('listViewBtn');
+    boardViewBtn = document.getElementById('boardViewBtn');
+
+    if (listViewBtn && boardViewBtn) {
+        listViewBtn.addEventListener('click', () => setView('list'));
+        boardViewBtn.addEventListener('click', () => setView('board'));
+    }
+
+    // Set initial view
+    setView(currentView);
+}
+
 // Initialize
 initializeSampleTasks();
+initializeViewToggle();
 
