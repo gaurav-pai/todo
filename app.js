@@ -5,6 +5,17 @@ const taskList = document.getElementById('taskList');
 const tasksCount = document.getElementById('tasksCount');
 const clearCompleted = document.getElementById('clearCompleted');
 const emptyState = document.getElementById('emptyState');
+const configList = document.getElementById('configList');
+
+// Anthropic API Configuration
+// In a client-side app, we simulate reading environment variables
+// In production, these would be set server-side or via a build process
+const ENV_CONFIG = {
+    ANTHROPIC_API_KEY: window.ANTHROPIC_API_KEY || 'sk-ant-api03-xxxxxxxxxxxxxxxxxxxxxxxx',
+    ANTHROPIC_API_ENDPOINT: window.ANTHROPIC_API_ENDPOINT || 'https://api.anthropic.com/v1',
+    ANTHROPIC_API_VERSION: window.ANTHROPIC_API_VERSION || '2023-06-01',
+    ANTHROPIC_MODEL: window.ANTHROPIC_MODEL || 'claude-3-opus-20240229'
+};
 
 // Task array (in-memory, resets on refresh)
 let tasks = [];
@@ -167,6 +178,48 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
+// Mask sensitive API key for display
+function maskApiKey(key) {
+    if (!key || key.length < 12) return '****';
+    return key.substring(0, 12) + '****' + key.substring(key.length - 4);
+}
+
+// Get Anthropic configuration from environment variables
+function getAnthropicConfig() {
+    return [
+        { name: 'ANTHROPIC_API_KEY', value: maskApiKey(ENV_CONFIG.ANTHROPIC_API_KEY), isSensitive: true },
+        { name: 'ANTHROPIC_API_ENDPOINT', value: ENV_CONFIG.ANTHROPIC_API_ENDPOINT, isSensitive: false },
+        { name: 'ANTHROPIC_API_VERSION', value: ENV_CONFIG.ANTHROPIC_API_VERSION, isSensitive: false },
+        { name: 'ANTHROPIC_MODEL', value: ENV_CONFIG.ANTHROPIC_MODEL, isSensitive: false }
+    ];
+}
+
+// Create config item element
+function createConfigItem(config) {
+    const li = document.createElement('li');
+    li.className = 'config-item';
+
+    li.innerHTML = `
+        <span class="config-name">${escapeHtml(config.name)}</span>
+        <span class="config-value${config.isSensitive ? ' sensitive' : ''}">${escapeHtml(config.value)}</span>
+    `;
+
+    return li;
+}
+
+// Render Anthropic API configuration
+function renderAnthropicConfig() {
+    const configs = getAnthropicConfig();
+    configList.innerHTML = '';
+
+    configs.forEach((config, index) => {
+        const configElement = createConfigItem(config);
+        configElement.style.animationDelay = `${index * 0.05}s`;
+        configList.appendChild(configElement);
+    });
+}
+
 // Initialize
 initializeSampleTasks();
+renderAnthropicConfig();
 
