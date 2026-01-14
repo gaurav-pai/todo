@@ -109,6 +109,75 @@ body {
     }
 }
 
+/* Config Section */
+.config-section {
+    background: var(--bg-secondary);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 32px;
+    border: 1px solid var(--border);
+    animation: slideDown 0.5s ease-out 0.25s both;
+}
+
+.config-header {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.config-title {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    letter-spacing: 0.02em;
+}
+
+.config-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.config-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--bg-card);
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    animation: taskSlideIn 0.3s ease-out;
+}
+
+.config-item:hover {
+    background: var(--bg-hover);
+}
+
+.config-name {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--accent);
+    font-family: monospace;
+}
+
+.config-value {
+    font-size: 0.85rem;
+    color: var(--text-primary);
+    font-family: monospace;
+    background: var(--bg-primary);
+    padding: 4px 10px;
+    border-radius: 6px;
+    max-width: 60%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.config-value.sensitive {
+    color: var(--text-muted);
+}
+
 /* Task Form */
 .task-form {
     display: flex;
@@ -391,31 +460,46 @@ body {
     .container {
         padding: 40px 16px 60px;
     }
-    
+
     .title {
         font-size: 2.2rem;
     }
-    
+
     .task-input {
         padding: 14px 18px;
     }
-    
+
     .add-btn {
         width: 52px;
         height: 52px;
     }
-    
+
     .tasks-section {
         padding: 16px;
     }
-    
+
     .task-item {
         padding: 14px 16px;
         gap: 12px;
     }
-    
+
     .delete-btn {
         opacity: 1;
+    }
+
+    .config-section {
+        padding: 16px;
+    }
+
+    .config-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .config-value {
+        max-width: 100%;
+        width: 100%;
     }
 }
 
