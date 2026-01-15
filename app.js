@@ -9,12 +9,15 @@ const emptyState = document.getElementById('emptyState');
 // Task array (in-memory, resets on refresh)
 let tasks = [];
 
+// Current view state: 'list' or 'board'
+let currentView = 'list';
+
 // Initialize with some sample tasks
 function initializeSampleTasks() {
     const sampleTasks = [
-        { id: generateId(), text: 'Welcome to your todo list!', completed: true },
-        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false },
-        { id: generateId(), text: 'Add new tasks using the input above', completed: false },
+        { id: generateId(), text: 'Welcome to your todo list!', completed: true, status: 'done' },
+        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false, status: 'inProgress' },
+        { id: generateId(), text: 'Add new tasks using the input above', completed: false, status: 'todo' },
     ];
     tasks = sampleTasks;
     renderTasks();
@@ -25,23 +28,51 @@ function generateId() {
     return Date.now().toString(36) + Math.random().toString(36).substr(2);
 }
 
-// Add a new task
-function addTask(text) {
+// Add a new task (status defaults to 'todo')
+function addTask(text, status = 'todo') {
+    const completed = status === 'done';
     const task = {
         id: generateId(),
         text: text.trim(),
-        completed: false
+        completed: completed,
+        status: status
     };
     tasks.unshift(task); // Add to beginning
     renderTasks();
+    if (currentView === 'board') {
+        renderBoard();
+    }
 }
 
-// Toggle task completion
+// Toggle task completion (syncs with status)
 function toggleTask(id) {
     const task = tasks.find(t => t.id === id);
     if (task) {
         task.completed = !task.completed;
+        // Sync status with completed state
+        if (task.completed) {
+            task.status = 'done';
+        } else if (task.status === 'done') {
+            task.status = 'todo';
+        }
         renderTasks();
+        if (currentView === 'board') {
+            renderBoard();
+        }
+    }
+}
+
+// Update task status (and sync completed flag)
+function updateTaskStatus(id, newStatus) {
+    const task = tasks.find(t => t.id === id);
+    if (task) {
+        task.status = newStatus;
+        // Sync completed with status
+        task.completed = (newStatus === 'done');
+        renderTasks();
+        if (currentView === 'board') {
+            renderBoard();
+        }
     }
 }
 
@@ -53,18 +84,29 @@ function deleteTask(id) {
         setTimeout(() => {
             tasks = tasks.filter(t => t.id !== id);
             renderTasks();
+            if (currentView === 'board') {
+                renderBoard();
+            }
         }, 300);
     }
 }
 
-// Clear all completed tasks
+// Clear all completed tasks (syncs with Done column)
 function clearCompletedTasks() {
     const completedElements = document.querySelectorAll('.task-item.completed');
     completedElements.forEach(el => el.classList.add('removing'));
-    
+
+    // Also handle board view elements
+    const doneColumnCards = document.querySelectorAll('.kanban-column[data-status="done"] .kanban-card');
+    doneColumnCards.forEach(el => el.classList.add('removing'));
+
     setTimeout(() => {
-        tasks = tasks.filter(t => !t.completed);
+        // Remove all tasks that are completed OR have status 'done'
+        tasks = tasks.filter(t => !t.completed && t.status !== 'done');
         renderTasks();
+        if (currentView === 'board') {
+            renderBoard();
+        }
     }, 300);
 }
 
@@ -73,13 +115,18 @@ function updateTaskCount() {
     const total = tasks.length;
     const completed = tasks.filter(t => t.completed).length;
     const pending = total - completed;
-    
+
     if (total === 0) {
         tasksCount.textContent = '0 tasks';
     } else if (pending === 0) {
         tasksCount.textContent = 'All done! 🎉';
     } else {
         tasksCount.textContent = `${pending} of ${total} remaining`;
+    }
+
+    // Also update column counts if in board view
+    if (typeof updateColumnCounts === 'function') {
+        updateColumnCounts();
     }
 }
 
