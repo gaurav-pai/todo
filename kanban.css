@@ -1,0 +1,281 @@
+/* Kanban Board Styles */
+
+/* View Toggle */
+.view-toggle {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 24px;
+    animation: slideDown 0.5s ease-out 0.25s both;
+}
+
+.view-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.view-btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--text-muted);
+}
+
+.view-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg-primary);
+}
+
+.view-btn.active svg {
+    stroke: var(--bg-primary);
+}
+
+/* Kanban Board */
+.kanban-board {
+    display: none;
+    gap: 16px;
+    animation: slideUp 0.5s ease-out 0.4s both;
+}
+
+.kanban-board.visible {
+    display: flex;
+}
+
+/* Kanban Column */
+.kanban-column {
+    flex: 1;
+    min-width: 200px;
+    background: var(--bg-secondary);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    max-height: 70vh;
+}
+
+.kanban-column-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.kanban-column-header h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.column-count {
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 12px;
+}
+
+/* Kanban Tasks Container */
+.kanban-tasks {
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 100px;
+}
+
+/* Kanban Card */
+.kanban-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--bg-card);
+    border-radius: 10px;
+    cursor: grab;
+    transition: all 0.2s ease;
+    animation: taskSlideIn 0.3s ease-out;
+}
+
+.kanban-card:hover {
+    background: var(--bg-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--shadow);
+}
+
+.kanban-card:active {
+    cursor: grabbing;
+}
+
+.kanban-card.dragging {
+    opacity: 0.5;
+    transform: scale(1.02);
+}
+
+.kanban-card.removing {
+    animation: taskSlideOut 0.3s ease-out forwards;
+}
+
+/* Done column cards - muted/faded appearance */
+.kanban-column[data-status="done"] .kanban-card {
+    opacity: 0.6;
+}
+
+.kanban-column[data-status="done"] .kanban-card .kanban-card-text {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+.kanban-card-text {
+    flex: 1;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    word-break: break-word;
+}
+
+.kanban-card-delete {
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-radius: 6px;
+    opacity: 0;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.kanban-card:hover .kanban-card-delete {
+    opacity: 1;
+}
+
+.kanban-card-delete:hover {
+    background: rgba(217, 115, 115, 0.15);
+    color: var(--danger);
+}
+
+/* Kanban Add Task */
+.kanban-add-task {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.kanban-task-input {
+    flex: 1;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    font-family: inherit;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    transition: all 0.2s ease;
+    outline: none;
+}
+
+.kanban-task-input::placeholder {
+    color: var(--text-muted);
+}
+
+.kanban-task-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.kanban-add-btn {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    color: var(--bg-primary);
+    font-size: 1.3rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.kanban-add-btn:hover {
+    background: var(--accent-hover);
+    transform: scale(1.05);
+}
+
+.kanban-add-btn:active {
+    transform: scale(0.95);
+}
+
+/* Drag and Drop Visual Feedback */
+.kanban-tasks.drag-over {
+    background: var(--accent-glow);
+    border-radius: 8px;
+}
+
+/* Empty Column State */
+.kanban-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-style: italic;
+}
+
+/* Board Container Width Adjustment */
+.container.board-view {
+    max-width: 960px;
+}
+
+/* Responsive - Mobile */
+@media (max-width: 768px) {
+    .kanban-board {
+        flex-direction: column;
+    }
+
+    .kanban-column {
+        max-height: none;
+    }
+
+    .container.board-view {
+        max-width: 580px;
+    }
+}
+
+/* Hide list view when board is active */
+.tasks-section.hidden {
+    display: none;
+}
+
+/* Hide board when list is active (default) */
+.kanban-board {
+    display: none;
+}
+
+.kanban-board.visible {
+    display: flex;
+}
