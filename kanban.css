@@ -1,0 +1,314 @@
+/* Kanban Board Layout Styles */
+/* Uses CSS variables from styles.css for visual consistency */
+
+/* View Toggle Buttons */
+.view-toggle {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    justify-content: center;
+    animation: slideDown 0.5s ease-out 0.25s both;
+}
+
+.view-btn {
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    font-family: inherit;
+    font-weight: 500;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.view-btn:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.view-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg-primary);
+}
+
+.view-btn.active:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+}
+
+/* Kanban Board Container */
+.kanban-board {
+    display: none;
+    gap: 16px;
+    padding: 24px 0;
+    animation: fadeIn 0.4s ease-out;
+}
+
+.kanban-board.visible {
+    display: flex;
+}
+
+/* Kanban Column */
+.kanban-column {
+    flex: 1;
+    min-width: 250px;
+    background: var(--bg-secondary);
+    border-radius: 20px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 300px);
+}
+
+/* Column Header */
+.kanban-column-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.kanban-column-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.kanban-column-title::before {
+    content: '';
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+/* Column Status Indicators */
+.kanban-column[data-status="todo"] .kanban-column-title::before {
+    background: var(--text-secondary);
+}
+
+.kanban-column[data-status="inProgress"] .kanban-column-title::before {
+    background: var(--accent);
+}
+
+.kanban-column[data-status="done"] .kanban-column-title::before {
+    background: var(--success);
+}
+
+.kanban-column-count {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--bg-card);
+    padding: 4px 10px;
+    border-radius: 12px;
+}
+
+/* Column Content */
+.kanban-column-content {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Kanban Task Card */
+.kanban-task-card {
+    padding: 14px 16px;
+    background: var(--bg-card);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    animation: taskSlideIn 0.3s ease-out;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.kanban-task-card:hover {
+    background: var(--bg-hover);
+    box-shadow: 0 4px 12px var(--shadow);
+}
+
+/* Task Card - Completed/Done State */
+.kanban-column[data-status="done"] .kanban-task-card {
+    opacity: 0.6;
+}
+
+.kanban-column[data-status="done"] .kanban-task-card .kanban-task-text {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+/* Task Card Checkbox */
+.kanban-task-checkbox {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.kanban-task-checkbox input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.kanban-task-checkbox .checkmark {
+    position: absolute;
+    inset: 0;
+    background: transparent;
+    border: 2px solid var(--text-muted);
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+.kanban-task-checkbox .checkmark::after {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    width: 5px;
+    height: 10px;
+    border: solid var(--bg-primary);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) scale(0);
+    transition: transform 0.2s ease 0.1s;
+}
+
+.kanban-task-checkbox input:checked + .checkmark {
+    background: var(--success);
+    border-color: var(--success);
+}
+
+.kanban-task-checkbox input:checked + .checkmark::after {
+    transform: rotate(45deg) scale(1);
+}
+
+.kanban-task-checkbox:hover .checkmark {
+    border-color: var(--accent);
+}
+
+/* Task Card Content */
+.kanban-task-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.kanban-task-text {
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    word-wrap: break-word;
+    line-height: 1.4;
+}
+
+/* Task Card Delete Button */
+.kanban-task-delete {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-radius: 6px;
+    opacity: 0;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.kanban-task-card:hover .kanban-task-delete {
+    opacity: 1;
+}
+
+.kanban-task-delete:hover {
+    background: rgba(217, 115, 115, 0.15);
+    color: var(--danger);
+}
+
+/* Removing Animation for Kanban Cards */
+.kanban-task-card.removing {
+    animation: taskSlideOut 0.3s ease-out forwards;
+}
+
+/* Empty Column State */
+.kanban-column-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    background: var(--bg-card);
+    border-radius: 12px;
+    border: 2px dashed var(--border);
+}
+
+/* Hide list view when board is active */
+.tasks-section.hidden {
+    display: none;
+}
+
+/* Responsive - Horizontal Scroll on Mobile */
+@media (max-width: 600px) {
+    .kanban-board {
+        overflow-x: auto;
+        padding: 16px 0;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x mandatory;
+    }
+
+    .kanban-column {
+        min-width: 280px;
+        flex-shrink: 0;
+        scroll-snap-align: start;
+        max-height: none;
+    }
+
+    .view-toggle {
+        margin-top: 12px;
+    }
+
+    .view-btn {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+    }
+
+    .kanban-task-delete {
+        opacity: 1;
+    }
+}
+
+/* Scrollbar for Column Content */
+.kanban-column-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.kanban-column-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.kanban-column-content::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 3px;
+}
+
+.kanban-column-content::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+}

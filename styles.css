@@ -62,6 +62,12 @@ body {
     margin: 0 auto;
     padding: 60px 24px 80px;
     animation: fadeIn 0.6s ease-out;
+    transition: max-width 0.3s ease;
+}
+
+/* Expanded container when board view is active */
+.container:has(.kanban-board.visible) {
+    max-width: 1000px;
 }
 
 @keyframes fadeIn {
