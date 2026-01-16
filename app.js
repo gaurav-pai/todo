@@ -5,18 +5,56 @@ const taskList = document.getElementById('taskList');
 const tasksCount = document.getElementById('tasksCount');
 const clearCompleted = document.getElementById('clearCompleted');
 const emptyState = document.getElementById('emptyState');
+const listViewContainer = document.getElementById('listView');
+const boardViewContainer = document.getElementById('boardView');
+const viewSwitcherBtns = document.querySelectorAll('.view-switcher-btn');
+
+// Task status values
+const TASK_STATUS = {
+    TODO: 'todo',
+    IN_PROGRESS: 'inProgress',
+    DONE: 'done'
+};
+
+// View types
+const VIEW_TYPES = {
+    LIST: 'list',
+    BOARD: 'board'
+};
 
 // Task array (in-memory, resets on refresh)
 let tasks = [];
 
+// Current view state (persisted in sessionStorage)
+let currentView = sessionStorage.getItem('todoView') || VIEW_TYPES.LIST;
+
+// Helper function to derive status from completed boolean
+function getStatusFromCompleted(completed) {
+    return completed ? TASK_STATUS.DONE : TASK_STATUS.TODO;
+}
+
+// Helper function to derive completed from status
+function getCompletedFromStatus(status) {
+    return status === TASK_STATUS.DONE;
+}
+
+// Migrate existing task to include status field
+function migrateTask(task) {
+    if (!task.status) {
+        task.status = getStatusFromCompleted(task.completed);
+    }
+    return task;
+}
+
 // Initialize with some sample tasks
 function initializeSampleTasks() {
     const sampleTasks = [
-        { id: generateId(), text: 'Welcome to your todo list!', completed: true },
-        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false },
-        { id: generateId(), text: 'Add new tasks using the input above', completed: false },
+        { id: generateId(), text: 'Welcome to your todo list!', completed: true, status: TASK_STATUS.DONE },
+        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false, status: TASK_STATUS.TODO },
+        { id: generateId(), text: 'Add new tasks using the input above', completed: false, status: TASK_STATUS.TODO },
     ];
-    tasks = sampleTasks;
+    tasks = sampleTasks.map(migrateTask);
+    initializeViewSwitcher();
     renderTasks();
 }
 
@@ -30,7 +68,8 @@ function addTask(text) {
     const task = {
         id: generateId(),
         text: text.trim(),
-        completed: false
+        completed: false,
+        status: TASK_STATUS.TODO
     };
     tasks.unshift(task); // Add to beginning
     renderTasks();
@@ -41,6 +80,19 @@ function toggleTask(id) {
     const task = tasks.find(t => t.id === id);
     if (task) {
         task.completed = !task.completed;
+        // Sync status with completed state
+        task.status = getStatusFromCompleted(task.completed);
+        renderTasks();
+    }
+}
+
+// Update task status (used for board view drag and drop)
+function updateTaskStatus(id, newStatus) {
+    const task = tasks.find(t => t.id === id);
+    if (task) {
+        task.status = newStatus;
+        // Sync completed with status state
+        task.completed = getCompletedFromStatus(newStatus);
         renderTasks();
     }
 }
@@ -166,6 +218,57 @@ document.addEventListener('keydown', (e) => {
         taskInput.focus();
     }
 });
+
+// View Switcher Functions
+
+// Initialize view switcher
+function initializeViewSwitcher() {
+    // Set up click handlers for view switcher buttons
+    viewSwitcherBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const view = btn.dataset.view;
+            switchView(view);
+        });
+    });
+
+    // Apply the current view
+    applyView(currentView);
+}
+
+// Switch to a different view
+function switchView(view) {
+    if (view === currentView) return;
+
+    currentView = view;
+    sessionStorage.setItem('todoView', view);
+    applyView(view);
+}
+
+// Apply the view to the UI
+function applyView(view) {
+    // Update button states
+    viewSwitcherBtns.forEach(btn => {
+        if (btn.dataset.view === view) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+
+    // Toggle visibility of view containers
+    if (view === VIEW_TYPES.LIST) {
+        if (listViewContainer) listViewContainer.classList.add('active');
+        if (boardViewContainer) boardViewContainer.classList.remove('active');
+    } else if (view === VIEW_TYPES.BOARD) {
+        if (listViewContainer) listViewContainer.classList.remove('active');
+        if (boardViewContainer) boardViewContainer.classList.add('active');
+    }
+}
+
+// Get current view
+function getCurrentView() {
+    return currentView;
+}
 
 // Initialize
 initializeSampleTasks();
