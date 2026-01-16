@@ -14,7 +14,19 @@
     
     <main class="container">
         <header class="header">
-            <h1 class="title">Today's Tasks</h1>
+            <div class="header-top">
+                <h1 class="title">Today's Tasks</h1>
+                <div class="view-switcher">
+                    <button class="view-switcher-btn active" data-view="list" aria-label="List view">
+                        <span class="view-icon">☰</span>
+                        <span class="view-label">List</span>
+                    </button>
+                    <button class="view-switcher-btn" data-view="board" aria-label="Board view">
+                        <span class="view-icon">▦</span>
+                        <span class="view-label">Board</span>
+                    </button>
+                </div>
+            </div>
             <p class="subtitle">Stay focused, get things done</p>
         </header>
 
@@ -35,21 +47,32 @@
             </button>
         </form>
 
-        <section class="tasks-section">
-            <div class="tasks-header">
-                <span class="tasks-count" id="tasksCount">0 tasks</span>
-                <button class="clear-btn" id="clearCompleted">Clear completed</button>
-            </div>
-            
-            <ul class="task-list" id="taskList">
-                <!-- Tasks will be inserted here -->
-            </ul>
+        <!-- List View Container -->
+        <div class="list-view active" id="listView">
+            <section class="tasks-section">
+                <div class="tasks-header">
+                    <span class="tasks-count" id="tasksCount">0 tasks</span>
+                    <button class="clear-btn" id="clearCompleted">Clear completed</button>
+                </div>
 
-            <div class="empty-state" id="emptyState">
-                <div class="empty-icon">✨</div>
-                <p>No tasks yet. Add one above!</p>
+                <ul class="task-list" id="taskList">
+                    <!-- Tasks will be inserted here -->
+                </ul>
+
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon">✨</div>
+                    <p>No tasks yet. Add one above!</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- Board View Container (Kanban - to be implemented) -->
+        <div class="board-view" id="boardView">
+            <div class="board-placeholder">
+                <div class="board-icon">▦</div>
+                <p>Board view coming soon!</p>
             </div>
-        </section>
+        </div>
     </main>
 
     <script src="app.js"></script>

@@ -81,13 +81,20 @@ body {
     margin-bottom: 48px;
 }
 
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
 .title {
     font-family: 'Playfair Display', serif;
     font-size: 3rem;
     font-weight: 600;
     color: var(--text-primary);
     letter-spacing: -0.02em;
-    margin-bottom: 8px;
+    margin-bottom: 0;
     animation: slideDown 0.5s ease-out 0.1s both;
 }
 
@@ -96,6 +103,56 @@ body {
     color: var(--text-secondary);
     font-weight: 300;
     animation: slideDown 0.5s ease-out 0.2s both;
+}
+
+/* View Switcher */
+.view-switcher {
+    display: flex;
+    gap: 4px;
+    background: var(--bg-card);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    animation: slideDown 0.5s ease-out 0.1s both;
+}
+
+.view-switcher-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.view-switcher-btn:hover {
+    color: var(--text-secondary);
+    background: var(--bg-hover);
+}
+
+.view-switcher-btn.active {
+    color: var(--bg-primary);
+    background: var(--accent);
+}
+
+.view-switcher-btn.active:hover {
+    background: var(--accent-hover);
+}
+
+.view-icon {
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.view-label {
+    line-height: 1;
 }
 
 @keyframes slideDown {
@@ -386,36 +443,95 @@ body {
     font-size: 1rem;
 }
 
+/* View Containers */
+.list-view,
+.board-view {
+    display: none;
+}
+
+.list-view.active,
+.board-view.active {
+    display: block;
+}
+
+/* Board View Placeholder */
+.board-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 24px;
+    text-align: center;
+    background: var(--bg-secondary);
+    border-radius: 24px;
+    border: 1px solid var(--border);
+    animation: slideUp 0.5s ease-out 0.4s both;
+}
+
+.board-icon {
+    font-size: 4rem;
+    margin-bottom: 16px;
+    color: var(--text-muted);
+    animation: float 3s ease-in-out infinite;
+}
+
+.board-placeholder p {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+}
+
 /* Responsive */
 @media (max-width: 600px) {
     .container {
         padding: 40px 16px 60px;
     }
-    
+
+    .header-top {
+        flex-direction: column;
+        gap: 16px;
+    }
+
     .title {
         font-size: 2.2rem;
     }
-    
+
+    .view-switcher-btn {
+        padding: 6px 10px;
+        font-size: 0.8rem;
+    }
+
+    .view-icon {
+        font-size: 0.9rem;
+    }
+
     .task-input {
         padding: 14px 18px;
     }
-    
+
     .add-btn {
         width: 52px;
         height: 52px;
     }
-    
+
     .tasks-section {
         padding: 16px;
     }
-    
+
     .task-item {
         padding: 14px 16px;
         gap: 12px;
     }
-    
+
     .delete-btn {
         opacity: 1;
+    }
+
+    .board-placeholder {
+        padding: 60px 16px;
+    }
+
+    .board-icon {
+        font-size: 3rem;
     }
 }
 
