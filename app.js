@@ -5,9 +5,22 @@ const taskList = document.getElementById('taskList');
 const tasksCount = document.getElementById('tasksCount');
 const clearCompleted = document.getElementById('clearCompleted');
 const emptyState = document.getElementById('emptyState');
+const viewListBtn = document.getElementById('viewListBtn');
+const viewBoardBtn = document.getElementById('viewBoardBtn');
 
 // Task array (in-memory, resets on refresh)
 let tasks = [];
+
+// Current view state ('list' | 'board'), persisted in sessionStorage
+let currentView = sessionStorage.getItem('currentView') || 'list';
+
+// Migrate task to include status field based on completed state
+function migrateTask(task) {
+    if (task.status === undefined) {
+        task.status = task.completed ? 'done' : 'todo';
+    }
+    return task;
+}
 
 // Initialize with some sample tasks
 function initializeSampleTasks() {
@@ -16,7 +29,8 @@ function initializeSampleTasks() {
         { id: generateId(), text: 'Click the checkbox to complete a task', completed: false },
         { id: generateId(), text: 'Add new tasks using the input above', completed: false },
     ];
-    tasks = sampleTasks;
+    // Apply migration to add status field
+    tasks = sampleTasks.map(migrateTask);
     renderTasks();
 }
 
@@ -30,7 +44,8 @@ function addTask(text) {
     const task = {
         id: generateId(),
         text: text.trim(),
-        completed: false
+        completed: false,
+        status: 'todo'
     };
     tasks.unshift(task); // Add to beginning
     renderTasks();
@@ -135,15 +150,47 @@ function escapeHtml(text) {
 // Render all tasks
 function renderTasks() {
     taskList.innerHTML = '';
-    
-    tasks.forEach((task, index) => {
-        const taskElement = createTaskElement(task);
-        taskElement.style.animationDelay = `${index * 0.05}s`;
-        taskList.appendChild(taskElement);
-    });
-    
+
+    // Check current view and render accordingly
+    if (currentView === 'board') {
+        // Show board placeholder until kanban.js is integrated
+        const placeholder = document.createElement('div');
+        placeholder.id = 'kanban-placeholder';
+        placeholder.className = 'kanban-placeholder';
+        placeholder.innerHTML = `
+            <div class="placeholder-icon">▦</div>
+            <p>Board view coming soon...</p>
+        `;
+        taskList.appendChild(placeholder);
+        emptyState.classList.remove('visible');
+        taskList.style.display = 'flex';
+    } else {
+        // List view - existing rendering logic
+        tasks.forEach((task, index) => {
+            const taskElement = createTaskElement(task);
+            taskElement.style.animationDelay = `${index * 0.05}s`;
+            taskList.appendChild(taskElement);
+        });
+        toggleEmptyState();
+    }
+
     updateTaskCount();
-    toggleEmptyState();
+    updateViewButtons();
+}
+
+// Update view button states
+function updateViewButtons() {
+    if (viewListBtn && viewBoardBtn) {
+        viewListBtn.classList.toggle('active', currentView === 'list');
+        viewBoardBtn.classList.toggle('active', currentView === 'board');
+    }
+}
+
+// Set current view and persist to sessionStorage
+function setCurrentView(view) {
+    currentView = view;
+    sessionStorage.setItem('currentView', view);
+    renderTasks();
 }
 
 // Event Listeners
@@ -158,6 +205,14 @@ taskForm.addEventListener('submit', (e) => {
 });
 
 clearCompleted.addEventListener('click', clearCompletedTasks);
+
+// View switcher event listeners
+if (viewListBtn) {
+    viewListBtn.addEventListener('click', () => setCurrentView('list'));
+}
+if (viewBoardBtn) {
+    viewBoardBtn.addEventListener('click', () => setCurrentView('board'));
+}
 
 // Keyboard shortcut: Focus input with '/'
 document.addEventListener('keydown', (e) => {
