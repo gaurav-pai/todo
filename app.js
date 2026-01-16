@@ -5,9 +5,23 @@ const taskList = document.getElementById('taskList');
 const tasksCount = document.getElementById('tasksCount');
 const clearCompleted = document.getElementById('clearCompleted');
 const emptyState = document.getElementById('emptyState');
+const viewListBtn = document.getElementById('viewListBtn');
+const viewBoardBtn = document.getElementById('viewBoardBtn');
 
 // Task array (in-memory, resets on refresh)
 let tasks = [];
+
+// View state: 'list' or 'board'
+let currentView = sessionStorage.getItem('currentView') || 'list';
+
+// Migrate task to include status field
+// Maps: completed: true -> status: 'done', completed: false -> status: 'todo'
+function migrateTask(task) {
+    if (!task.status) {
+        task.status = task.completed ? 'done' : 'todo';
+    }
+    return task;
+}
 
 // Initialize with some sample tasks
 function initializeSampleTasks() {
@@ -16,7 +30,8 @@ function initializeSampleTasks() {
         { id: generateId(), text: 'Click the checkbox to complete a task', completed: false },
         { id: generateId(), text: 'Add new tasks using the input above', completed: false },
     ];
-    tasks = sampleTasks;
+    // Migrate tasks to include status field
+    tasks = sampleTasks.map(migrateTask);
     renderTasks();
 }
 
@@ -30,7 +45,8 @@ function addTask(text) {
     const task = {
         id: generateId(),
         text: text.trim(),
-        completed: false
+        completed: false,
+        status: 'todo'
     };
     tasks.unshift(task); // Add to beginning
     renderTasks();
@@ -41,6 +57,8 @@ function toggleTask(id) {
     const task = tasks.find(t => t.id === id);
     if (task) {
         task.completed = !task.completed;
+        // Sync status with completed state
+        task.status = task.completed ? 'done' : 'todo';
         renderTasks();
     }
 }
@@ -135,15 +153,42 @@ function escapeHtml(text) {
 // Render all tasks
 function renderTasks() {
     taskList.innerHTML = '';
-    
+
+    // Handle board view placeholder
+    if (currentView === 'board') {
+        emptyState.classList.remove('visible');
+        taskList.style.display = 'flex';
+        taskList.innerHTML = '<li class="board-placeholder">Kanban view coming soon</li>';
+        updateTaskCount();
+        updateViewToggleButtons();
+        return;
+    }
+
+    // List view rendering
     tasks.forEach((task, index) => {
         const taskElement = createTaskElement(task);
         taskElement.style.animationDelay = `${index * 0.05}s`;
         taskList.appendChild(taskElement);
     });
-    
+
     updateTaskCount();
     toggleEmptyState();
+    updateViewToggleButtons();
+}
+
+// Update view toggle button states
+function updateViewToggleButtons() {
+    if (viewListBtn && viewBoardBtn) {
+        viewListBtn.classList.toggle('active', currentView === 'list');
+        viewBoardBtn.classList.toggle('active', currentView === 'board');
+    }
+}
+
+// Set the current view and persist to sessionStorage
+function setView(view) {
+    currentView = view;
+    sessionStorage.setItem('currentView', view);
+    renderTasks();
 }
 
 // Event Listeners
@@ -166,6 +211,14 @@ document.addEventListener('keydown', (e) => {
         taskInput.focus();
     }
 });
+
+// View toggle button event listeners
+if (viewListBtn) {
+    viewListBtn.addEventListener('click', () => setView('list'));
+}
+if (viewBoardBtn) {
+    viewBoardBtn.addEventListener('click', () => setView('board'));
+}
 
 // Initialize
 initializeSampleTasks();
