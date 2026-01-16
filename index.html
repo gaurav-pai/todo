@@ -5,29 +5,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Todo List</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="kanban.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
 </head>
 <body>
     <div class="background-pattern"></div>
-    
+
     <main class="container">
         <header class="header">
             <h1 class="title">Today's Tasks</h1>
             <p class="subtitle">Stay focused, get things done</p>
+            <div class="view-toggle">
+                <button type="button" class="view-btn active" id="listViewBtn">List View</button>
+                <button type="button" class="view-btn" id="boardViewBtn">Board View</button>
+            </div>
         </header>
 
         <form class="task-form" id="taskForm">
-            <input 
-                type="text" 
-                class="task-input" 
-                id="taskInput" 
-                placeholder="What needs to be done?" 
+            <input
+                type="text"
+                class="task-input"
+                id="taskInput"
+                placeholder="What needs to be done?"
                 autocomplete="off"
                 required
             >
-            <button type="submit" class="add-btn">
+            <button type="submit" class="add-btn" aria-label="Add task">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="12" y1="5" x2="12" y2="19"></line>
                     <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -38,9 +43,9 @@
         <section class="tasks-section">
             <div class="tasks-header">
                 <span class="tasks-count" id="tasksCount">0 tasks</span>
-                <button class="clear-btn" id="clearCompleted">Clear completed</button>
+                <button type="button" class="clear-btn" id="clearCompleted">Clear completed</button>
             </div>
-            
+
             <ul class="task-list" id="taskList">
                 <!-- Tasks will be inserted here -->
             </ul>
@@ -50,9 +55,34 @@
                 <p>No tasks yet. Add one above!</p>
             </div>
         </section>
+
+        <!-- Kanban Board (hidden by default) -->
+        <div class="kanban-board" id="kanbanBoard">
+            <div class="kanban-column" data-status="todo">
+                <div class="kanban-column-header">
+                    <span class="kanban-column-title">To Do</span>
+                    <span class="kanban-column-count">0</span>
+                </div>
+                <div class="kanban-column-content"></div>
+            </div>
+            <div class="kanban-column" data-status="inProgress">
+                <div class="kanban-column-header">
+                    <span class="kanban-column-title">In Progress</span>
+                    <span class="kanban-column-count">0</span>
+                </div>
+                <div class="kanban-column-content"></div>
+            </div>
+            <div class="kanban-column" data-status="done">
+                <div class="kanban-column-header">
+                    <span class="kanban-column-title">Done</span>
+                    <span class="kanban-column-count">0</span>
+                </div>
+                <div class="kanban-column-content"></div>
+            </div>
+        </div>
     </main>
 
     <script src="app.js"></script>
+    <script src="kanban.js"></script>
 </body>
 </html>
-
