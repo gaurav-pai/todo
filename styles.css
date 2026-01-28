@@ -58,10 +58,16 @@ body {
 .container {
     position: relative;
     z-index: 1;
-    max-width: 580px;
+    max-width: 900px;
     margin: 0 auto;
     padding: 60px 24px 80px;
     animation: fadeIn 0.6s ease-out;
+}
+
+/* List view needs narrower width */
+#listContainer .tasks-section {
+    max-width: 580px;
+    margin: 0 auto;
 }
 
 @keyframes fadeIn {
@@ -114,6 +120,9 @@ body {
     display: flex;
     gap: 12px;
     margin-bottom: 32px;
+    max-width: 580px;
+    margin-left: auto;
+    margin-right: auto;
     animation: slideDown 0.5s ease-out 0.3s both;
 }
 
@@ -435,5 +444,148 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
     background: var(--text-muted);
+}
+
+/* View Toggle */
+.view-toggle {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 20px;
+    animation: slideDown 0.5s ease-out 0.25s both;
+}
+
+.view-toggle-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.view-toggle-btn:hover {
+    border-color: var(--accent);
+    color: var(--text-primary);
+}
+
+.view-toggle-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg-primary);
+}
+
+.view-toggle-btn.active:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+}
+
+.view-toggle-btn svg {
+    flex-shrink: 0;
+}
+
+/* Hidden utility class */
+.hidden {
+    display: none !important;
+}
+
+/* Kanban Board Styles */
+.kanban-board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    animation: slideUp 0.5s ease-out 0.4s both;
+}
+
+.kanban-column {
+    background: var(--bg-secondary);
+    border-radius: 16px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+}
+
+.kanban-column-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.kanban-column-header h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.kanban-column-count {
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+
+.kanban-column-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+}
+
+/* Kanban column specific colors */
+.kanban-column[data-status="todo"] .kanban-column-header h3 {
+    color: var(--text-primary);
+}
+
+.kanban-column[data-status="inProgress"] .kanban-column-header h3 {
+    color: var(--accent);
+}
+
+.kanban-column[data-status="done"] .kanban-column-header h3 {
+    color: var(--success);
+}
+
+/* Responsive Kanban */
+@media (max-width: 768px) {
+    .kanban-board {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .kanban-column {
+        min-height: 200px;
+    }
+}
+
+@media (max-width: 600px) {
+    .view-toggle-btn {
+        padding: 8px 14px;
+        font-size: 0.85rem;
+    }
+
+    .view-toggle-btn span {
+        display: none;
+    }
+
+    .view-toggle-btn svg {
+        width: 20px;
+        height: 20px;
+    }
 }
 
