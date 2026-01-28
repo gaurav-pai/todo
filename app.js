@@ -6,15 +6,34 @@ const tasksCount = document.getElementById('tasksCount');
 const clearCompleted = document.getElementById('clearCompleted');
 const emptyState = document.getElementById('emptyState');
 
+// Valid status values for tasks
+const TASK_STATUS = {
+    TODO: 'todo',
+    IN_PROGRESS: 'inProgress',
+    DONE: 'done'
+};
+
+// Valid view types
+const VIEW_TYPES = {
+    LIST: 'list',
+    BOARD: 'board'
+};
+
+// Session storage key for view preference
+const VIEW_STORAGE_KEY = 'viewPreference';
+
 // Task array (in-memory, resets on refresh)
 let tasks = [];
+
+// Current view state (default to 'list', restore from session if available)
+let currentView = sessionStorage.getItem(VIEW_STORAGE_KEY) || VIEW_TYPES.LIST;
 
 // Initialize with some sample tasks
 function initializeSampleTasks() {
     const sampleTasks = [
-        { id: generateId(), text: 'Welcome to your todo list!', completed: true },
-        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false },
-        { id: generateId(), text: 'Add new tasks using the input above', completed: false },
+        { id: generateId(), text: 'Welcome to your todo list!', completed: true, status: TASK_STATUS.DONE },
+        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false, status: TASK_STATUS.TODO },
+        { id: generateId(), text: 'Add new tasks using the input above', completed: false, status: TASK_STATUS.TODO },
     ];
     tasks = sampleTasks;
     renderTasks();
@@ -30,7 +49,8 @@ function addTask(text) {
     const task = {
         id: generateId(),
         text: text.trim(),
-        completed: false
+        completed: false,
+        status: TASK_STATUS.TODO
     };
     tasks.unshift(task); // Add to beginning
     renderTasks();
@@ -41,6 +61,10 @@ function toggleTask(id) {
     const task = tasks.find(t => t.id === id);
     if (task) {
         task.completed = !task.completed;
+        // Synchronize status with completed state
+        // When toggling to completed: status becomes 'done'
+        // When toggling to not completed: status reverts to 'todo'
+        task.status = task.completed ? TASK_STATUS.DONE : TASK_STATUS.TODO;
         renderTasks();
     }
 }
@@ -132,18 +156,68 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
+// Update a task's status (for Kanban board interactions)
+// This maintains synchronization between status and completed fields
+function updateTaskStatus(id, newStatus) {
+    const task = tasks.find(t => t.id === id);
+    if (task && Object.values(TASK_STATUS).includes(newStatus)) {
+        task.status = newStatus;
+        // Synchronize completed field based on status
+        // Moving to 'done' sets completed to true
+        // Moving out of 'done' sets completed to false
+        task.completed = newStatus === TASK_STATUS.DONE;
+        renderTasks();
+    }
+}
+
+// Switch between list and board views
+function switchView(viewName) {
+    // Validate the view name
+    if (!Object.values(VIEW_TYPES).includes(viewName)) {
+        console.warn(`Invalid view name: ${viewName}. Must be one of: ${Object.values(VIEW_TYPES).join(', ')}`);
+        return;
+    }
+
+    // Update current view state
+    currentView = viewName;
+
+    // Persist to session storage
+    sessionStorage.setItem(VIEW_STORAGE_KEY, viewName);
+
+    // Update body data attribute for CSS styling
+    document.body.dataset.view = viewName;
+
+    // Trigger re-render
+    renderTasks();
+}
+
+// Get the current view
+function getCurrentView() {
+    return currentView;
+}
+
 // Render all tasks
 function renderTasks() {
+    // For now, only render list view
+    // Board view rendering will be handled by kanban.js (DRAFT-002)
+    if (currentView === VIEW_TYPES.LIST) {
+        renderListView();
+    }
+    // Board view rendering is deferred to kanban.js module
+
+    updateTaskCount();
+    toggleEmptyState();
+}
+
+// Render the list view
+function renderListView() {
     taskList.innerHTML = '';
-    
+
     tasks.forEach((task, index) => {
         const taskElement = createTaskElement(task);
         taskElement.style.animationDelay = `${index * 0.05}s`;
         taskList.appendChild(taskElement);
     });
-    
-    updateTaskCount();
-    toggleEmptyState();
 }
 
 // Event Listeners
@@ -167,6 +241,13 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
+// Initialize view state
+function initializeViewState() {
+    // Set the initial view data attribute on the body
+    document.body.dataset.view = currentView;
+}
+
 // Initialize
+initializeViewState();
 initializeSampleTasks();
 
