@@ -5,16 +5,23 @@ const taskList = document.getElementById('taskList');
 const tasksCount = document.getElementById('tasksCount');
 const clearCompleted = document.getElementById('clearCompleted');
 const emptyState = document.getElementById('emptyState');
+const listContainer = document.getElementById('listContainer');
+const kanbanContainer = document.getElementById('kanbanContainer');
+const viewToggleList = document.getElementById('viewToggleList');
+const viewToggleBoard = document.getElementById('viewToggleBoard');
 
 // Task array (in-memory, resets on refresh)
 let tasks = [];
 
+// View state: 'list' or 'board' (persisted in sessionStorage)
+let currentView = sessionStorage.getItem('currentView') || 'list';
+
 // Initialize with some sample tasks
 function initializeSampleTasks() {
     const sampleTasks = [
-        { id: generateId(), text: 'Welcome to your todo list!', completed: true },
-        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false },
-        { id: generateId(), text: 'Add new tasks using the input above', completed: false },
+        { id: generateId(), text: 'Welcome to your todo list!', completed: true, status: 'done' },
+        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false, status: 'todo' },
+        { id: generateId(), text: 'Add new tasks using the input above', completed: false, status: 'todo' },
     ];
     tasks = sampleTasks;
     renderTasks();
@@ -30,7 +37,8 @@ function addTask(text) {
     const task = {
         id: generateId(),
         text: text.trim(),
-        completed: false
+        completed: false,
+        status: 'todo'
     };
     tasks.unshift(task); // Add to beginning
     renderTasks();
@@ -41,6 +49,8 @@ function toggleTask(id) {
     const task = tasks.find(t => t.id === id);
     if (task) {
         task.completed = !task.completed;
+        // Update status based on completed state
+        task.status = task.completed ? 'done' : 'todo';
         renderTasks();
     }
 }
@@ -135,15 +145,41 @@ function escapeHtml(text) {
 // Render all tasks
 function renderTasks() {
     taskList.innerHTML = '';
-    
+
     tasks.forEach((task, index) => {
         const taskElement = createTaskElement(task);
         taskElement.style.animationDelay = `${index * 0.05}s`;
         taskList.appendChild(taskElement);
     });
-    
+
     updateTaskCount();
     toggleEmptyState();
+}
+
+// Switch between list and board views
+function switchView(viewName) {
+    if (viewName !== 'list' && viewName !== 'board') {
+        return;
+    }
+
+    currentView = viewName;
+    sessionStorage.setItem('currentView', currentView);
+    updateViewUI();
+}
+
+// Update the UI based on current view
+function updateViewUI() {
+    // Update toggle button states
+    if (viewToggleList && viewToggleBoard) {
+        viewToggleList.classList.toggle('active', currentView === 'list');
+        viewToggleBoard.classList.toggle('active', currentView === 'board');
+    }
+
+    // Toggle visibility of containers
+    if (listContainer && kanbanContainer) {
+        listContainer.classList.toggle('hidden', currentView !== 'list');
+        kanbanContainer.classList.toggle('hidden', currentView !== 'board');
+    }
 }
 
 // Event Listeners
@@ -159,6 +195,14 @@ taskForm.addEventListener('submit', (e) => {
 
 clearCompleted.addEventListener('click', clearCompletedTasks);
 
+// View toggle event listeners
+if (viewToggleList) {
+    viewToggleList.addEventListener('click', () => switchView('list'));
+}
+if (viewToggleBoard) {
+    viewToggleBoard.addEventListener('click', () => switchView('board'));
+}
+
 // Keyboard shortcut: Focus input with '/'
 document.addEventListener('keydown', (e) => {
     if (e.key === '/' && document.activeElement !== taskInput) {
@@ -169,4 +213,5 @@ document.addEventListener('keydown', (e) => {
 
 // Initialize
 initializeSampleTasks();
+updateViewUI();
 
