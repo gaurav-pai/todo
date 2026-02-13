@@ -9,12 +9,23 @@ const emptyState = document.getElementById('emptyState');
 // Task array (in-memory, resets on refresh)
 let tasks = [];
 
+// Valid task status values
+const TASK_STATUS = {
+    TODO: 'todo',
+    IN_PROGRESS: 'inProgress',
+    DONE: 'done'
+};
+
+// Global application state for tracking active view
+// Possible values: 'list' or 'board'
+let currentView = 'list';
+
 // Initialize with some sample tasks
 function initializeSampleTasks() {
     const sampleTasks = [
-        { id: generateId(), text: 'Welcome to your todo list!', completed: true },
-        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false },
-        { id: generateId(), text: 'Add new tasks using the input above', completed: false },
+        { id: generateId(), text: 'Welcome to your todo list!', completed: true, status: TASK_STATUS.DONE },
+        { id: generateId(), text: 'Click the checkbox to complete a task', completed: false, status: TASK_STATUS.TODO },
+        { id: generateId(), text: 'Add new tasks using the input above', completed: false, status: TASK_STATUS.IN_PROGRESS },
     ];
     tasks = sampleTasks;
     renderTasks();
@@ -30,7 +41,8 @@ function addTask(text) {
     const task = {
         id: generateId(),
         text: text.trim(),
-        completed: false
+        completed: false,
+        status: TASK_STATUS.TODO
     };
     tasks.unshift(task); // Add to beginning
     renderTasks();
@@ -41,8 +53,58 @@ function toggleTask(id) {
     const task = tasks.find(t => t.id === id);
     if (task) {
         task.completed = !task.completed;
+        // Sync status with completed flag
+        if (task.completed) {
+            task.status = TASK_STATUS.DONE;
+        } else {
+            task.status = TASK_STATUS.TODO;
+        }
         renderTasks();
     }
+}
+
+// Update task status (for Kanban board drag-and-drop)
+function updateTaskStatus(id, newStatus) {
+    const task = tasks.find(t => t.id === id);
+    if (task && Object.values(TASK_STATUS).includes(newStatus)) {
+        task.status = newStatus;
+        // Sync completed flag with status
+        if (newStatus === TASK_STATUS.DONE) {
+            task.completed = true;
+        } else {
+            task.completed = false;
+        }
+        renderTasks();
+    }
+}
+
+// Get tasks by status (for Kanban board columns)
+function getTasksByStatus(status) {
+    return tasks.filter(t => t.status === status);
+}
+
+// Switch between list and board views
+function setView(view) {
+    if (view === 'list' || view === 'board') {
+        currentView = view;
+
+        // Get container elements (board container will be added in future ticket)
+        const listContainer = document.querySelector('.tasks-section');
+        const boardContainer = document.getElementById('boardContainer');
+
+        if (currentView === 'list') {
+            if (listContainer) listContainer.style.display = 'block';
+            if (boardContainer) boardContainer.style.display = 'none';
+        } else {
+            if (listContainer) listContainer.style.display = 'none';
+            if (boardContainer) boardContainer.style.display = 'flex';
+        }
+    }
+}
+
+// Get current view state
+function getView() {
+    return currentView;
 }
 
 // Delete a task
